@@ -117,7 +117,7 @@ Siehe [Testbericht](test/Testbericht-Inkrement-1.md). Kurzfassung:
 | 12 | Der Standardport ist 8480 statt 8080, weil 8080 auf dem Entwicklungsrechner belegt ist. Er ist konfigurierbar. | Abweichung | – |
 | 13 | Ryuk (Testcontainers) ist deaktiviert; nach abgebrochenen Läufen können Testcontainer zurückbleiben. | Einschränkung | – |
 | 14 | Die Datumsfelder in den Screenshots zeigen das US-Format (Browser-Gebietsschema im Testcontainer). | kosmetisch | – |
-| 15 | Push nach GitHub ist noch nicht erfolgt; das Repository bleibt privat (E-25). | offen | auf Freigabe |
+| 15 | Push nach GitHub am 2026-12-11 erfolgt; Repository auf PO-Anweisung öffentlich (E-25 geändert), ohne Lizenz. | erledigt | Lizenz/Rechte: O-07 |
 
 Weiterhin offene Entscheidungen aus dem Konzept: **E-19 (Regel H)**, **E-26** (verschlüsselter Eingangspuffer, berührt E-01), **E-27** (Freigabe-Journal), Ablage E-08/O-08, O-09.
 

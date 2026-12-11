@@ -57,5 +57,5 @@ Weitere Anleitungen:
 ## Repository
 
 - Lokal: `C:\Projekte\HR_ISC`
-- GitHub: https://github.com/kaspAir/HR_ISC (**privat**, E-25)
+- GitHub: https://github.com/kaspAir/HR_ISC (**öffentlich** gemäss PO-Anweisung vom 2026-12-11, E-25; keine Lizenz vergeben, Rechte vorbehalten)
 - Pipeline: [`Jenkinsfile`](Jenkinsfile). Die Jenkins-Instanz, die Registry und die Zielumgebung sind noch offen (O-01).

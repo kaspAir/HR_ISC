@@ -31,7 +31,7 @@ PO-Entscheid ausstehend; **offen** = noch zu klären.
 | E-22 | Stack | Java 21, Spring Boot, PostgreSQL, React, TypeScript – gepflegte Versionen | entschieden | 13, ADR-0002 |
 | E-23 | Zielumgebung | lokal Docker Compose; produktiv offen | entschieden / produktiv offen | 13 |
 | E-24 | Registry | nicht festgelegt, konfigurierbar | entschieden / offen | 13 |
-| E-25 | Repository | privat, keine Lizenzierung/Veröffentlichung ohne Freigabe | entschieden | 13 |
+| E-25 | Repository | ursprünglich privat; **geändert 2026-12-11 durch PO:** Repository öffentlich auf GitHub. Keine Lizenz vergeben – Nutzungsrechte bis zur Klärung (O-07) vorbehalten | entschieden (geändert) | 13 |
 | E-26 | Schutz gegen DB-/WAL-/Backup-Zugriff | **Variante B** verschlüsselter Eingangspuffer, Verbuchung nach Abschluss (berührt E-01 formal) | vorgeschlagen | 16 §2.7 |
 | E-27 | Register nach Restore | externes Freigabe-Journal, Sperrmodus, Rehydrierung | vorgeschlagen | 16 §4 |
 | E-28 | Benutzerverknüpfung | Vorab-Erfassung administrativer Benutzer über Benutzername; Bindung an (`issuer`, `sub`) beim ersten Login, danach unveränderlich | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0004 |

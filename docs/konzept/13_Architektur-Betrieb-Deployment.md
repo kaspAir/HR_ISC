@@ -109,7 +109,11 @@ HR_ISC/
 └─ tools/     testdaten-generator/ · angreifer-simulator/
 ```
 
-> **Entscheid E-25 (PO, v0.2):** Repository bleibt privat. Keine öffentliche Lizenzierung oder
+> **Änderung E-25 (PO, 2026-12-11):** Das Repository ist auf ausdrückliche Anweisung des PO öffentlich
+> (https://github.com/kaspAir/HR_ISC). Es ist keine Lizenz vergeben; Eigentums- und Nutzungsrechte bleiben
+> bis zur Klärung (O-07) vorbehalten. Es dürfen weiterhin keine Zugangsdaten und keine realen Daten eingecheckt werden.
+>
+> **Ursprünglicher Entscheid E-25 (PO, v0.2):** Repository bleibt privat. Keine öffentliche Lizenzierung oder
 > Veröffentlichung ohne ausdrückliche Freigabe. Eigentums- und Nutzungsrechte sind vor einer
 > späteren Weitergabe zu klären (offener Punkt O-07). Abhängigkeiten werden auf übergabefreundliche
 > Lizenzen geprüft (SBOM).

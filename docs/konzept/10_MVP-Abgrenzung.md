@@ -40,7 +40,7 @@ Produktive Befragungen setzen O-02 (rechtliche Prüfungen) und O-03 (unabhängig
 - Freitextantworten (E-02), demografische Merkmale (E-03), Speicherung individueller Antwortbögen (E-01; zur Ausnahme siehe E-26)
 - Rankings, personenbezogene Kennzahlen (MA-05)
 - Ergebnisse, Rücklauf und Schwellenindikatoren während der Laufzeit (DS-08, E-09)
-- Proprietäre Cloud-Dienste (ARC-06), Veröffentlichung des Quellcodes (E-25)
+- Proprietäre Cloud-Dienste (ARC-06), Lizenzierung des Quellcodes vor Klärung der Rechte (E-25, O-07)
 
 ## Inkremente
 
