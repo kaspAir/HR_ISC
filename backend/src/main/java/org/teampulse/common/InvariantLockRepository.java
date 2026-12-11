@@ -12,7 +12,8 @@ import java.util.UUID;
  * (Rollenzuweisungen und -widerrufe, Rollendefinitionen, Strukturänderungen, Kontoverwaltung, sicherheitsrelevante
  * Mandanteneinstellungen per DB-Trigger), nehmen als ERSTE Sperre der Transaktion dieselbe transaktionsgebundene
  * Advisory-Sperre je Mandant. Prüfung und Änderung erfolgen danach in derselben Transaktion.
- * Sperrreihenfolge: (1) Invarianten-Sperre, (2) Zeilensperren, (3) Audit-Sperre – nie umgekehrt; dadurch keine Deadlocks.
+ * Sperrreihenfolge: (1) Invarianten-Sperre, (2) Zeilensperren, (3) Audit-Sperre – nie umgekehrt. Deadlock-Freiheit gilt
+ * für die kontrollierten Pfade gemäss ADR-0009 §1 (Geltungsbereich dort).
  */
 @Repository
 public class InvariantLockRepository {

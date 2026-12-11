@@ -2,7 +2,9 @@
 
 TeamPulse führt anonyme Team-Pulsbefragungen durch und dient als skalierbares Führungs- und Organisationsentwicklungsinstrument. Die Anwendung ist organisationsneutral, kann selbst gehostet werden und erzwingt den Anonymitätsschutz serverseitig.
 
-> **Status:** Inkrement 1 «Technische Basis und Organisationsmanagement» ist umgesetzt und wartet auf das Review durch den PO.
+> **Status:** Inkrement 1 «Technische Basis und Organisationsmanagement» ist **abgenommen** (Tag `v0.1.0`).
+> Inkrement 2 ist in die Teilinkremente 2.1–2.4 aufgeteilt; 2.1 «Fragebogenmanagement» ist in Umsetzung
+> (Branch `feature/inkrement-2.1-fragebogen`). Planung: [Dokument 17](docs/konzept/17_Inkrementplanung.md).
 > **Freigabe:** nur für Entwicklung und Test mit **synthetischen Daten**. Für produktive Mitarbeiterbefragungen gibt es keine Freigabe (O-02, O-03).
 
 ## Schnellstart (nur Docker nötig)
@@ -24,9 +26,10 @@ Weitere Anleitungen:
 - [Entwicklung](docs/entwicklung/Entwicklung.md)
 - [Tests](docs/test/Testanleitung.md)
 
-## Inkrement 1
+## Inkrement 1 (abgenommen, `v0.1.0`)
 
 - [Inkrementbericht (Zusammenfassung für den PO)](docs/Inkrement-1-Bericht.md)
+- [Nachbesserung B-001…B-003](docs/Nachbesserung-Inkrement-1.md) · [Beurteilung Zwischenreview](docs/Beurteilung-Zwischenreview-Inkrement-1.md) · [Abschliessende Nachbesserung N-1…N-7](docs/Nachbesserung-Inkrement-1-abschliessend.md)
 - [Testbericht mit tatsächlichen Ergebnissen](docs/test/Testbericht-Inkrement-1.md)
 - [Architekturentscheidungen (ADR)](docs/adr/)
 - [Screenshots](docs/screenshots/)

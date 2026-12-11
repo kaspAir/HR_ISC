@@ -3,7 +3,7 @@
 Priorität: **M** = Muss (MVP), **S** = Soll (Stufe 2), **K** = Kann (Stufe 3).
 Akzeptanzkriterien: siehe [Dokument 11](11_Akzeptanzkriterien.md) (Verweis AK-xx).
 Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
-Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md). **v0.2:** Anpassungen gemäss Review PO (geänderte Prioritäten mit «(v0.2)» markiert).
+Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md) (Inkrement 2 aufgeteilt in 2.1 Fragebogen, 2.2 Kampagnen, 2.3 Teilnahme, 2.4 Datenschutz-Prototyp). **v0.2:** Anpassungen gemäss Review PO (geänderte Prioritäten mit «(v0.2)» markiert).
 
 ## EP-01 Fundament und Betrieb (ARC)
 
@@ -47,7 +47,9 @@ Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md). **v0.2:** Anpas
 | US-310 | Ausnahmeverfahren SoD-5 mit protokollierter organisatorischer Freigabe (v0.2). | M | AK-IAM-8 |
 | US-311 | Ausdrückliche historische Zuweisung auf Kampagnen-Schnappschuss (v0.2, E-06). | M | AK-IAM-9 |
 | US-312 | Mandantenweite Zuweisungen (Scope «gesamter Mandant»). | M | AK-IAM-3 |
-| US-313 | Kontrolliertes Verfahren zur Wiederherstellung/Änderung einer Identitätsbindung (Vier-Augen, Begründung, Audit) (E-28). | M | – |
+| US-313 | Kontrolliertes Verfahren zur Wiederherstellung/Änderung einer Identitätsbindung (Vier-Augen, Begründung, Audit) (E-28). **Inkrement 5; Voraussetzung für produktive Nutzung.** | M | – |
+| US-318 | Verschärfung bestehender SoD-Konflikte erkennen: Der Vorher-Nachher-Vergleich im SodGuard vergleicht heute nur Konto und Regel. Zusätzlich müssen erkannt werden: zeitliche Vorverlagerung (früherer erster Stichtag), zusätzliche Konfliktzeiträume, zusätzlich betroffene Bereiche oder Zuweisungen. Vergleichsschlüssel um Stichtage/Intervalle und beteiligte Zuweisungen erweitern. **Vor Inkrement 3.** | M | AK-IAM-16 |
+| US-319 | R-16: Bestehende SoD-Konflikte dürfen nicht zu unzulässigen Zugriffen führen. Konten mit aktuellem SoD-Konflikt erhalten keinen Ergebniszugriff (fail closed), bis der Konflikt bereinigt ist; Anzeige im SoD-Bericht. **Vor Freigabe des Ergebniszugriffs in Inkrement 3.** | M | AK-IAM-17 |
 | US-314 | Bindungsmodi `SUBJECT`/`VERIFIED_EMAIL`/`USERNAME_DEV` (nur Entwicklung), Fail-closed-Start, Erfassung von `issuer`/`sub` (E-28). **Umgesetzt (N-5).** | M | AK-IAM-10 |
 | US-315 | Recht `IAM_USER_ADMIN` und Rollenvorlage Benutzeradministration; globale Kontoverwaltung getrennt von Rollenvergabe (E-30a). **Umgesetzt (N-6).** | M | AK-IAM-11 |
 | US-316 | Serialisierung invariantenrelevanter Änderungen; zeitliche Vergabegrenzen; SoD über künftige Stichtage; Ablehnung von Strukturänderungen mit SoD-Konflikt (N-1…N-3, E-30b). **Umgesetzt.** | M | AK-IAM-12, AK-IAM-13, AK-IAM-14 |
@@ -66,6 +68,11 @@ Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md). **v0.2:** Anpas
 | US-405 | Effektiven Fragebogen einer Befragungseinheit in der Vorschau sehen. | M | AK-FB-4 |
 | US-406 | Versionen-Diff anzeigen. | S | – |
 | US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). | M (v0.2) | AK-FB-5 |
+| US-408 | Fragekategorien (Kern und je OE) mit mehrsprachigen Bezeichnungen und konfigurierbarer Reihenfolge verwalten (Inkrement 2.1). | M | AK-FB-6 |
+| US-409 | Entwürfe von Fragen und Fragebogen bearbeiten; veröffentlichte Versionen unveränderlich; neue Version aus veröffentlichter erzeugen (Inkrement 2.1). | M | AK-FB-2, AK-FB-7 |
+| US-410 | Nicht mehr benötigte Fragen und Kategorien archivieren (keine Aufnahme in neue Entwürfe, Historie bleibt) (Inkrement 2.1). | M | AK-FB-8 |
+| US-411 | Reihenfolge der Fragen im Fragebogen konfigurieren (Inkrement 2.1). | M | AK-FB-6 |
+| US-412 | Berechtigungen für Fragebogenverwaltung entlang der Hierarchie (Kern: QNR_EDIT_CORE mandantenweit; Zusatz: QNR_EDIT_SUPPLEMENT auf der OE) (Inkrement 2.1). | M | AK-FB-9 |
 
 ## EP-05 Kampagnen und Teilnahme (UM)
 

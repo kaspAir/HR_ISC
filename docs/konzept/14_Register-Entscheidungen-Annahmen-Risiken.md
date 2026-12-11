@@ -90,6 +90,6 @@ PO-Entscheid ausstehend; **offen** = noch zu klären.
 | R-12 | Rechtliches Risiko | unbekannt | hoch | O-02 | – |
 | R-13 | Restinformation durch ergebnisabhängige Verweigerung (H4) | gering | gering | einheitlicher Status, Seltenheit | neu |
 | R-14 | Verlust von DB **und** Freigabe-Journal | sehr gering | hoch | getrennte Ablage; Notfall: Sperrung | neu |
-| R-16 | Einschalten einer strengeren SoD-Einstellung bei bestehenden Konflikten wird nicht verhindert (Bericht weist sie aus) | gering | mittel | Einstellungen nur per SQL durch Betrieb; Trigger serialisiert; Bericht | neu |
-| R-17 | Abfragebegrenzung der Suche nur je Instanz (In-Memory) | gering | gering | vor horizontaler Skalierung gemeinsamen Zähler einführen | neu |
+| R-16 | Einschalten einer strengeren SoD-Einstellung bei bestehenden Konflikten wird nicht verhindert (Bericht weist sie aus) | gering | mittel | Einstellungen nur per SQL durch Betrieb; Trigger serialisiert; Bericht. **PO: vor Freigabe des Ergebniszugriffs (Inkrement 3) zu behandeln – US-319 (fail closed)**; Verschärfungen bestehender Konflikte: US-318 | offen bis Inkrement 3 |
+| R-17 | Abfragebegrenzung der Suche nur je Instanz (In-Memory) | gering | gering | vor horizontaler Skalierung gemeinsamen Zähler einführen | **akzeptiert (PO) als Einschränkung für Mehr-Instanz-Betrieb** |
 | R-15 | Inkrement 1: MFA im Entwicklungs-Realm nicht erzwungen | – (nur Entwicklung) | – | Produktiv-Realm erzwingt MFA (vor produktiver Nutzung umzusetzen) | neu |

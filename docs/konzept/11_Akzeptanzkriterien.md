@@ -37,6 +37,8 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-IAM-13 | Eine Zuweisung kann die eigene Berechtigung (Recht, Bereich, Zeitraum inkl. geplanter Strukturänderungen) an keinem Tag überschreiten; Lücken werden nicht überbrückt. | A |
 | AK-IAM-14 | Rollen-, Struktur- und Zuweisungsänderungen, die heute oder an einem geplanten künftigen Stichtag eine SoD-Verletzung erzeugen, werden abgelehnt; die Ablehnung nennt nur Konten und Zuweisungen im eigenen Bereich. | A |
 | AK-IAM-15 | Benutzersuche nur exakt (Wildcards/Teilsuche → 400 bzw. 404), Antwort nur id/username/displayName, jede Suche protokolliert ohne Suchbegriff, ab 31 Suchen je Stunde 429. | A |
+| AK-IAM-16 | Eine Rollen- oder Strukturänderung, die einen bestehenden SoD-Konflikt zeitlich vorverlagert oder um weitere Zeiträume/Zuweisungen erweitert, wird abgelehnt (US-318). | A |
+| AK-IAM-17 | Ein Konto mit aktuellem SoD-Konflikt erhält auf keinem Kanal Ergebniszugriff (US-319). | A |
 | AK-IAM-6 | Jede Rollenänderung erzeugt genau einen Audit-Eintrag mit Vorher/Nachher; Manipulation eines Eintrags in der DB wird von der Kettenprüfung erkannt; das Protokoll enthält keine Einträge zu Token-Prüfungen oder Abgaben. | A |
 
 ### Fragebogen (FB)

@@ -28,12 +28,28 @@
 - Prüfung und Änderung erfolgen in derselben Transaktion. Die Sperre wird erst bei Commit oder Rollback freigegeben.
 - Isolationsstufe READ COMMITTED genügt: Jede Anweisung sieht alle vor ihr festgeschriebenen Änderungen. Alle konkurrierenden Schreiber derselben Invariante warten auf dieselbe Sperre.
 
-**Sperrreihenfolge (Deadlock-Vermeidung):**
+**Sperrreihenfolge (Deadlock-Vermeidung in den kontrollierten Pfaden):**
 1. Invarianten-Sperre (immer zuerst, höchstens eine je Transaktion und Mandant)
 2. Zeilensperren durch die fachlichen Änderungen
 3. Audit-Sperre (`audit:<Mandant>`), immer als letzter Schritt vor Commit
 
-Da jede Transaktion die Sperren in dieser festen Reihenfolge erwirbt und es je Ebene nur eine benannte Sperre gibt, kann kein Zyklus entstehen. Die Erstbindung nimmt nur eine Zeilensperre und danach die Audit-Sperre und passt damit in die Reihenfolge.
+**Geltungsbereich der Aussage (präzisiert bei der Abnahme von Inkrement 1):** Die Deadlock-Freiheit gilt nur für die
+tatsächlich kontrollierten Transaktions- und Sperrpfade dieses Stands. Das sind:
+- die Dienstmethoden in `IamService` (Konten, Rollen, Zuweisungen),
+- die Dienstmethoden in `OrgService` (Struktur),
+- die Erstbindung in `UserResolver`,
+- das Audit (`AuditService`),
+- der Trigger auf `tenant_setting`.
+
+Diese Pfade erwerben die Advisory-Sperren in der oben genannten festen Reihenfolge; es gibt je Ebene nur eine benannte
+Sperre. Die Erstbindung nimmt nur eine Zeilensperre und danach die Audit-Sperre und passt in die Reihenfolge.
+
+**Nicht** abgedeckt sind:
+- Zeilensperren-Konflikte zwischen mehreren Zeilen innerhalb derselben Ebene. PostgreSQL erkennt solche Deadlocks und bricht eine Transaktion ab; das Ergebnis ist ein Fehler, keine Inkonsistenz.
+- Direkte SQL-Zugriffe ausserhalb der Anwendung (Betrieb), ausser auf `tenant_setting`.
+- Künftige Pfade, die die Reihenfolge nicht einhalten.
+
+Neue invariantenrelevante Pfade müssen die Reihenfolge übernehmen. Das ist eine Review-Regel, kein automatischer Nachweis.
 
 **Nachweis:** `ConcurrencyIT` startet je Szenario 6 Runden mit zwei gleichzeitigen Anfragen:
 - parallele Zuweisungen zweier Administratoren
