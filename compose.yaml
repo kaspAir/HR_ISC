@@ -60,6 +60,9 @@ services:
       TP_OIDC_ISSUER: ${TP_PUBLIC_URL:-http://localhost:8480}/auth/realms/teampulse
       TP_OIDC_JWKS_URI: http://keycloak:8080/auth/realms/teampulse/protocol/openid-connect/certs
       TP_OIDC_AUDIENCE: teampulse-api
+      # Entwicklungsumgebung: Erstbindung über Benutzernamen zulässig (E-28, nur development)
+      TP_ENVIRONMENT: development
+      TP_BINDING_MODE: USERNAME_DEV
       TP_BOOTSTRAP_ADMIN: admin
       TP_DEV_SEED_FILE: /testdaten/synthetische-organisation.json
       TP_VERSION: 0.1.0-inkrement1

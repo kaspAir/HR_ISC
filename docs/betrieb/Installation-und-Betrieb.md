@@ -66,6 +66,7 @@ Alle Benutzer verwenden das Passwort aus `.env` (`TP_DEV_USER_PASSWORD`).
 | `datenschutz` | Datenschutzverantwortung | gesamter Mandant |
 | `revision` | Revision | gesamter Mandant |
 | `technik` | Technische Administration (ohne Fachzugriff) | gesamter Mandant |
+| `benutzerverwaltung` | Benutzeradministration (Konten, ohne Rollenvergabe) | gesamter Mandant |
 
 Keycloak-Administrationskonsole: http://localhost:8480/auth/admin. Benutzer `kcadmin`, Passwort `KC_ADMIN_PASSWORD` aus `.env`.
 
@@ -77,6 +78,11 @@ Keycloak-Administrationskonsole: http://localhost:8480/auth/admin. Benutzer `kca
 | `TP_OIDC_ISSUER`, `TP_OIDC_JWKS_URI`, `TP_OIDC_AUDIENCE` | Identity Provider des Backends. Werden in `compose.yaml` gesetzt; ein IdP-Wechsel erfolgt ohne Neubuild (IAM-07). |
 | `TP_OIDC_AUTHORITY`, `TP_OIDC_CLIENT_ID` | Identity Provider des Frontends. Werden beim Containerstart in `config.json` geschrieben. |
 | `TP_BOOTSTRAP_ADMIN` | Erste Organisationsadministration. Wirkt nur, solange niemand die Rolle `ORG_ADMIN` hält. |
+| `TP_ENVIRONMENT` | `production` (Standard) oder `development`. Lokal: `development`. |
+| `TP_BINDING_MODE` | `SUBJECT` (Standard), `VERIFIED_EMAIL` oder `USERNAME_DEV` (nur `development`). Unzulässige Kombinationen verhindern den Start (E-28). |
+| `TP_TRUSTED_ISSUERS` | Für `VERIFIED_EMAIL` anerkannte Aussteller (kommagetrennt; leer = konfigurierter Aussteller). |
+| `TP_BOOTSTRAP_ADMIN_ISSUER`, `TP_BOOTSTRAP_ADMIN_SUBJECT`, `TP_BOOTSTRAP_ADMIN_EMAIL` | Identität der Bootstrap-Administration in den Modi `SUBJECT` bzw. `VERIFIED_EMAIL`. |
+| `TP_LOOKUP_LIMIT_PER_HOUR` | Abfragebegrenzung der exakten Benutzersuche (Standard 30). |
 | `TP_DEV_SEED_FILE` | Synthetische Testdaten. Werden nur geladen, solange keine Struktur existiert. **In produktiven Umgebungen nicht setzen.** |
 | Mandanteinstellung `sod.tokenIssueVsResult` | SoD-5 (Standard `true`). In Inkrement 1 nur per Datenbank änderbar. |
 

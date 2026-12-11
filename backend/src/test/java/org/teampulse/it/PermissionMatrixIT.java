@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PermissionMatrixIT extends AbstractIT {
 
     // Testorganisation: ROOT → VS1 → {T1, T2}; ROOT → VS2 → {T3}
-    UUID root, vs1, vs2, t1, t2, t3, type;
+    UUID root, vs1, vs2, t1, t2, t3, type, emailTarget;
     final Map<UUID, UUID> parentOf = new HashMap<>();
     final Map<UUID, String> names = new HashMap<>();
 
@@ -41,6 +41,7 @@ class PermissionMatrixIT extends AbstractIT {
             new Endpoint("POST type", Permission.ORG_EDIT, true, false),
             new Endpoint("GET audit head", Permission.AUDIT_READ, true, false),
             new Endpoint("GET users", Permission.IAM_ASSIGN, false, false),
+            new Endpoint("PUT user email", Permission.IAM_USER_ADMIN, true, false),
             new Endpoint("GET sod-report", Permission.IAM_ASSIGN, true, false));
 
     @BeforeAll
@@ -48,6 +49,7 @@ class PermissionMatrixIT extends AbstractIT {
         String admin = newAdmin();
         type = typeId(admin);
         root = createUnit(admin, null, type, "Matrix-Wurzel");
+        emailTarget = createUser(unique("matrix-ziel"));
         vs1 = createUnit(admin, root, type, "Matrix-VS1");
         vs2 = createUnit(admin, root, type, "Matrix-VS2");
         t1 = createUnit(admin, vs1, type, "Matrix-T1");
@@ -77,6 +79,10 @@ class PermissionMatrixIT extends AbstractIT {
     }
 
     private boolean expected(Set<Permission> perms, Scope s, Endpoint e, UUID target) {
+        // Benutzerliste: IAM_ASSIGN irgendwo ODER mandantenweite Benutzeradministration (E-30a)
+        if (e.label().equals("GET users")) {
+            return perms.contains(Permission.IAM_ASSIGN) || (perms.contains(Permission.IAM_USER_ADMIN) && s.unit() == null);
+        }
         if (!perms.contains(e.permission())) return false;
         if (e.tenantWide()) return s.unit() == null;
         if (!e.unitTarget()) return true; // «irgendwo» genügt
@@ -96,6 +102,8 @@ class PermissionMatrixIT extends AbstractIT {
                     "labelDe", "Matrix", "maySurveyUnit", false, "sortOrder", 0, "active", true)).status();
             case "GET audit head" -> getAs(user, "/api/audit/head").status();
             case "GET users" -> getAs(user, "/api/iam/users").status();
+            case "PUT user email" -> putAs(user, "/api/iam/users/" + emailTarget,
+                    Map.of("email", unique("m") + "@teampulse.invalid")).status();
             case "GET sod-report" -> getAs(user, "/api/iam/sod-report").status();
             default -> throw new IllegalStateException();
         };

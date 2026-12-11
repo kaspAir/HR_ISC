@@ -122,6 +122,7 @@ public class OrgRepository implements StructureSnapshotProvider {
     }
 
     /** Alle Stichtage ≥ d, an denen sich die Struktur des Mandanten ändert (inkl. d). */
+    @Override
     public List<LocalDate> changeDatesFrom(UUID tenant, LocalDate d) {
         return jdbc.sql("""
                 select distinct valid_from as x from org_unit_version where tenant_id = :t and valid_from >= :d
@@ -165,9 +166,6 @@ public class OrgRepository implements StructureSnapshotProvider {
                 .param("t", tenant).param("id", v.versionId()).update();
     }
 
-    public void lockTenantStructure(UUID tenant) {
-        jdbc.sql("select pg_advisory_xact_lock(hashtext(:k))").param("k", "org:" + tenant).query().singleRow();
-    }
 
     @Override
     public StructureSnapshot snapshot(UUID tenantId, LocalDate date) {

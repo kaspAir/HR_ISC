@@ -9,6 +9,7 @@ public enum Permission {
     ORG_EDIT("Struktur", "Organisationseinheiten anlegen, ändern, verschieben, archivieren"),
     IAM_ASSIGN("Berechtigung", "Rollen im eigenen Geltungsbereich zuweisen"),
     IAM_ROLE_EDIT("Berechtigung", "Rollen definieren und ändern"),
+    IAM_USER_ADMIN("Berechtigung", "Globale Kontoverwaltung: Deaktivierung, Reaktivierung, bindungsrelevante Merkmale (E-30a)"),
     QNR_EDIT_CORE("Fragebogen", "Kernfragebogen bearbeiten"),
     QNR_EDIT_SUPPLEMENT("Fragebogen", "Zusatzfragen bearbeiten"),
     CAMPAIGN_MANAGE("Umfrage", "Kampagnen planen und durchführen"),

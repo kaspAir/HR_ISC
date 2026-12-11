@@ -44,14 +44,27 @@ logging:
 teampulse:
   version: ${TP_VERSION:dev}
   tenant-id: 00000000-0000-0000-0000-000000000001
+  # production (Standard) oder development – steuert u. a. die zulässigen Bindungsmodi (E-28)
+  environment: ${TP_ENVIRONMENT:production}
   security:
     # Aussteller, wie er im Token steht (externe URL des IdP)
     issuer: ${TP_OIDC_ISSUER:http://localhost:8480/auth/realms/teampulse}
     # Schlüsselabruf über das interne Netz
     jwk-set-uri: ${TP_OIDC_JWKS_URI:http://localhost:8480/auth/realms/teampulse/protocol/openid-connect/certs}
     audience: ${TP_OIDC_AUDIENCE:teampulse-api}
+    # Frist für die Erstbindung vorab erfasster Konten (B-002)
+    link-validity-days: ${TP_LINK_VALIDITY_DAYS:14}
+    # SUBJECT (Standard) | VERIFIED_EMAIL | USERNAME_DEV (nur development) – E-28
+    binding-mode: ${TP_BINDING_MODE:SUBJECT}
+    # Für VERIFIED_EMAIL anerkannte Aussteller (kommagetrennt; leer = konfigurierter Aussteller)
+    trusted-issuers: ${TP_TRUSTED_ISSUERS:}
+    # Abfragebegrenzung der exakten Benutzersuche je Person und Stunde (N-7)
+    lookup-limit-per-hour: ${TP_LOOKUP_LIMIT_PER_HOUR:30}
   bootstrap:
     admin-username: ${TP_BOOTSTRAP_ADMIN:}
     admin-display-name: ${TP_BOOTSTRAP_ADMIN_NAME:Organisationsadministration}
+    admin-issuer: ${TP_BOOTSTRAP_ADMIN_ISSUER:}
+    admin-subject: ${TP_BOOTSTRAP_ADMIN_SUBJECT:}
+    admin-email: ${TP_BOOTSTRAP_ADMIN_EMAIL:}
   dev-seed:
     file: ${TP_DEV_SEED_FILE:}

@@ -84,3 +84,33 @@ Akzeptanzkriterien, die in Inkrement 1 automatisiert geprüft sind:
 | Lasttests (AK-NFR-1/2) | nicht Teil von Inkrement 1 | ab Inkrement 3 |
 | Backup/Restore automatisiert (AK-ARC-4) | Befehle dokumentiert, Restore nicht automatisiert getestet | Inkrement 5 |
 | Mutationstests | nicht eingerichtet | Inkrement 3 (Offenlegungsdienst) |
+
+## 4. Nachtrag Nachbesserung (Review B-001 bis B-003, 2026-12-11)
+
+Ausgeführt auf dem Branch `fix/inkrement-1-review`: 101 Testfälle, alle bestanden.
+
+| Suite | Anzahl |
+|---|---|
+| Backend Unit + Architektur | 28 |
+| Backend Integration | 61 |
+| Frontend | 7 |
+| End-to-End | 5 |
+
+Die bisherigen 78 Testfälle bestehen weiterhin. Die neuen 23 Tests sind im [Nachbesserungsbericht](../Nachbesserung-Inkrement-1.md) §2 beschrieben.
+
+## 5. Nachtrag abschliessende Nachbesserung (N-1 bis N-7, 2026-12-11)
+
+Ausgeführt auf `fix/inkrement-1-review`: **137 Testfälle, alle bestanden.**
+
+| Suite | Anzahl |
+|---|---|
+| Backend Unit + Architektur | 34 |
+| Backend Integration | 89 |
+| Frontend | 7 |
+| End-to-End | 7 |
+
+- Berechtigungsmatrix: 600 Prüfungen ohne Abweichung.
+- Endpunktabdeckung: 26 Endpunkte ohne Befund.
+- Mutationsnachweis: Ohne Invarianten-Sperre scheitern die Paralleltests.
+
+Details und Liste der angepassten Tests: [abschliessender Nachbesserungsbericht](../Nachbesserung-Inkrement-1-abschliessend.md) §3.

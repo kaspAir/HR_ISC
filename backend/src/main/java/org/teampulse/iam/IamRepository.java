@@ -28,14 +28,17 @@ public class IamRepository {
     // ---------- Benutzer ----------
 
     public record UserRow(UUID id, String username, String displayName, String email, String issuer,
-                          String subject, String status, Instant createdAt, Instant linkedAt) {
+                          String subject, String status, Instant createdAt, Instant linkedAt, UUID createdBy,
+                          Instant linkExpiresAt) {
     }
 
     private static UserRow mapUser(ResultSet rs, int i) throws SQLException {
         return new UserRow(rs.getObject("id", UUID.class), rs.getString("username"), rs.getString("display_name"),
                 rs.getString("email"), rs.getString("issuer"), rs.getString("subject"), rs.getString("status"),
                 rs.getTimestamp("created_at").toInstant(),
-                rs.getTimestamp("linked_at") == null ? null : rs.getTimestamp("linked_at").toInstant());
+                rs.getTimestamp("linked_at") == null ? null : rs.getTimestamp("linked_at").toInstant(),
+                rs.getObject("created_by", UUID.class),
+                rs.getTimestamp("link_expires_at") == null ? null : rs.getTimestamp("link_expires_at").toInstant());
     }
 
     public Optional<UserRow> findUserBySubject(UUID tenant, String issuer, String subject) {
@@ -59,11 +62,40 @@ public class IamRepository {
     }
 
     public void insertUser(UUID tenant, UUID id, String username, String displayName, String email) {
+        insertUser(tenant, id, username, displayName, email, null, null);
+    }
+
+    public void insertUser(UUID tenant, UUID id, String username, String displayName, String email, UUID createdBy,
+                           Instant linkExpiresAt) {
         jdbc.sql("""
-                insert into user_account (id, tenant_id, username, display_name, email, status)
-                values (:id, :t, :u, :d, :e, 'ACTIVE')
+                insert into user_account (id, tenant_id, username, display_name, email, status, created_by, link_expires_at)
+                values (:id, :t, :u, :d, :e, 'ACTIVE', :cb, :exp)
                 """).param("id", id).param("t", tenant).param("u", username).param("d", displayName)
-                .param("e", email).update();
+                .param("e", email).param("cb", createdBy)
+                .param("exp", linkExpiresAt == null ? null : java.sql.Timestamp.from(linkExpiresAt)).update();
+    }
+
+    /** Konto mit vorab zugeordneter Identität (Bindungsmodus SUBJECT, E-28). */
+    public void insertUserWithIdentity(UUID tenant, UUID id, String username, String displayName, String email,
+                                       UUID createdBy, Instant linkExpiresAt, String issuer, String subject) {
+        insertUser(tenant, id, username, displayName, email, createdBy, linkExpiresAt);
+        if (issuer != null && subject != null) {
+            assignIdentity(tenant, id, issuer, subject);
+        }
+    }
+
+    /** Ordnet einem NOCH NICHT gebundenen Konto (issuer, sub) zu; bestehende Bindungen bleiben unveränderlich (US-313). */
+    public int assignIdentity(UUID tenant, UUID id, String issuer, String subject) {
+        return jdbc.sql("""
+                update user_account set issuer = :i, subject = :s, linked_at = null
+                where tenant_id = :t and id = :id and subject is null
+                """).param("i", issuer).param("s", subject).param("t", tenant).param("id", id).update();
+    }
+
+    /** Erneuert die Bindungsfrist eines noch nicht gebundenen Kontos (B-002). */
+    public void renewLinkDeadline(UUID tenant, UUID id, Instant linkExpiresAt) {
+        jdbc.sql("update user_account set link_expires_at = :exp where tenant_id = :t and id = :id and subject is null")
+                .param("exp", java.sql.Timestamp.from(linkExpiresAt)).param("t", tenant).param("id", id).update();
     }
 
     public void updateUser(UUID tenant, UUID id, String displayName, String email, String status) {
@@ -76,7 +108,8 @@ public class IamRepository {
     public int linkUser(UUID tenant, UUID id, String issuer, String subject) {
         return jdbc.sql("""
                 update user_account set issuer = :i, subject = :s, linked_at = now()
-                where tenant_id = :t and id = :id and subject is null
+                where tenant_id = :t and id = :id and subject is null and status = 'ACTIVE'
+                  and (link_expires_at is null or link_expires_at > now())
                 """).param("i", issuer).param("s", subject).param("t", tenant).param("id", id).update();
     }
 

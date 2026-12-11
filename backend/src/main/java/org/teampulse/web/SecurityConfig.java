@@ -63,11 +63,15 @@ public class SecurityConfig {
     JwtDecoder jwtDecoder(TeamPulseProperties props) {
         var sec = props.security();
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(sec.jwkSetUri()).build();
-        OAuth2TokenValidator<Jwt> audience = jwt -> jwt.getAudience() != null && jwt.getAudience().contains(sec.audience())
+        decoder.setJwtValidator(tokenValidator(sec.issuer(), sec.audience()));
+        return decoder;
+    }
+
+    /** Prüfung von Ablauf, Aussteller und Zielgruppe (separat testbar, B-002). */
+    public static OAuth2TokenValidator<Jwt> tokenValidator(String issuer, String audience) {
+        OAuth2TokenValidator<Jwt> aud = jwt -> jwt.getAudience() != null && jwt.getAudience().contains(audience)
                 ? OAuth2TokenValidatorResult.success()
                 : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Falsche Zielgruppe (aud)", null));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(sec.issuer()), audience));
-        return decoder;
+        return new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer), aud);
     }
 }

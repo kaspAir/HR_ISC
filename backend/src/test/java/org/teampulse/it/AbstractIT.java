@@ -33,9 +33,25 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Basis der Integrationstests: echte PostgreSQL-Instanz (Testcontainers), Migrationen wie produktiv,
  * OIDC-Token simuliert (Signaturprüfung des IdP wird durch Spring Security Test ersetzt).
  */
-@SpringBootTest
+// Standard der Integrationstests: Entwicklungsumgebung mit Erstbindung über Benutzernamen (E-28).
+// Die Modi SUBJECT und VERIFIED_EMAIL werden in eigenen Testklassen mit überschriebenen Eigenschaften geprüft.
+@SpringBootTest(properties = {"teampulse.environment=development", "teampulse.security.binding-mode=USERNAME_DEV"})
 @AutoConfigureMockMvc
+@org.springframework.context.annotation.Import(AbstractIT.ClockConfig.class)
 public abstract class AbstractIT {
+
+    /** Steuerbare Uhr (N-4). Tests, die sie verstellen, setzen sie in @AfterEach zurück. */
+    @org.springframework.boot.test.context.TestConfiguration
+    static class ClockConfig {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.context.annotation.Primary
+        TestClock testClock() {
+            return new TestClock();
+        }
+    }
+
+    @Autowired
+    protected TestClock clock;
 
     public static final String ISSUER = "http://test-issuer/realms/teampulse";
 
@@ -76,7 +92,7 @@ public abstract class AbstractIT {
     }
 
     protected LocalDate today() {
-        return LocalDate.now(java.time.ZoneId.of("Europe/Zurich"));
+        return LocalDate.now(clock);
     }
 
     /** Simuliertes OIDC-Token für einen Benutzernamen. */
@@ -106,11 +122,39 @@ public abstract class AbstractIT {
         return u;
     }
 
-    /** Wie die Bootstrap-Administration: Organisationsadministration + Revision, mandantenweit. */
+    /** Wie die Bootstrap-Administration: Organisationsadministration, Revision und Benutzeradministration, mandantenweit. */
     protected String newAdmin() {
         String u = newUserWith("ORG_ADMIN", null, false);
-        grant(iam.findUserByUsername(tenant.tenantId(), u).orElseThrow().id(), "AUDITOR", null, false);
+        UUID id = iam.findUserByUsername(tenant.tenantId(), u).orElseThrow().id();
+        grant(id, "AUDITOR", null, false);
+        grant(id, "USER_ADMIN", null, false);
         return u;
+    }
+
+    /** Organisationsadministration OHNE Benutzeradministration (Trennung E-30a). */
+    protected String newOrgAdminOnly() {
+        return newUserWith("ORG_ADMIN", null, false);
+    }
+
+    /** Rolle mit frei gewählten Rechten (Testvorbereitung). */
+    protected UUID customRole(Permission... perms) {
+        String key = "R_" + UUID.randomUUID().toString().substring(0, 6).toUpperCase().replace('-', '_');
+        UUID id = UUID.randomUUID();
+        iam.insertRole(tenant.tenantId(), id, key, "Testrolle " + key, null);
+        iam.replaceRolePermissions(id, java.util.EnumSet.copyOf(java.util.List.of(perms)));
+        return id;
+    }
+
+    /** Zuweisung einer Rolle (per ID) mit Gültigkeit direkt in der DB. */
+    protected UUID grantRole(UUID user, UUID roleId, UUID unit, boolean inherit, LocalDate from, LocalDate to) {
+        UUID id = UUID.randomUUID();
+        iam.insertAssignment(tenant.tenantId(), new IamRepository.AssignmentRow(id, user, roleId, unit,
+                unit != null && inherit, from, to, null, "Test", null, null, null));
+        return id;
+    }
+
+    protected UUID userId(String username) {
+        return iam.findUserByUsername(tenant.tenantId(), username).orElseThrow().id();
     }
 
     /** Rolle nur mit Leserecht auf die Struktur (für Vergabetests ohne Rechteausweitung). */

@@ -216,6 +216,25 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "benutzerverwaltung",
+      "enabled": true,
+      "firstName": "Benutzeradministration",
+      "lastName": "Synthetisch",
+      "email": "benutzerverwaltung@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
     }
-  ]
+  ],
+  "editUsernameAllowed": false,
+  "registrationEmailAsUsername": false,
+  "duplicateEmailsAllowed": false
 }

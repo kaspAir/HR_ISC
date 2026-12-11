@@ -24,6 +24,17 @@
    - Ein Bericht zeigt Unvereinbarkeiten, die nachträglich entstanden sind, etwa durch Strukturänderungen oder eine deaktivierte Einstellung.
 6. **Bootstrap:** Solange niemand die Rolle `ORG_ADMIN` hält, erhält der konfigurierte Benutzer mandantenweit `ORG_ADMIN` und `AUDITOR`.
 
+> **Nachtrag (Review Inkrement 1):** Die Erstbindung (Ziff. 3) wurde abgesichert (aktiv, Bindungsfrist,
+> verifizierte E-Mail, atomare Bindung), und die Grenzen des Aspekts (Ziff. 4) sind in
+> [ADR-0008](0008-kontosichtbarkeit-kontobindung-pruefabdeckung.md) dokumentiert.
+
+> **Nachtrag (Zwischenreview, PO-Entscheid E-28):** Die Erstbindung über den Benutzernamen (Ziff. 3) ist **nur
+> in der Entwicklungsumgebung** zulässig. Produktive administrative Konten werden vorab über (`issuer`, `sub`)
+> zugeordnet (bevorzugt) oder über eine vorab erfasste, vom vertrauenswürdigen IdP verifizierte E-Mail.
+> Atomare Bindung, Frist und Statusprüfung bleiben. **Umgesetzt** (N-5, US-314); ein kontrolliertes
+> Verfahren zur Wiederherstellung/Änderung der Bindung ist im Backlog (US-313). Details: ADR-0008 §2a; Sperrkonzept
+> und Stichtagsprüfung: ADR-0009.
+
 ## Alternativen
 
 - **Backend-for-Frontend** (Session-Cookie, Token nur serverseitig): höherer Schutz gegen Token-Diebstahl per XSS, aber mehr Komplexität (CSRF, Sessions). Vor der Produktivsetzung neu zu bewerten (offener Punkt).

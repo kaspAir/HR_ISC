@@ -20,7 +20,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { key: 'struktur', label: 'Organisation', visible: (me) => hasAnywhere(me, 'ORG_READ') },
   { key: 'typen', label: 'Einheitstypen', visible: (me) => hasAnywhere(me, 'ORG_READ') },
-  { key: 'benutzer', label: 'Benutzer & Berechtigungen', visible: (me) => hasAnywhere(me, 'IAM_ASSIGN') },
+  { key: 'benutzer', label: 'Benutzer & Berechtigungen', visible: (me) => hasAnywhere(me, 'IAM_ASSIGN') || hasTenantWide(me, 'IAM_USER_ADMIN') },
   { key: 'rollen', label: 'Rollen', visible: (me) => hasAnywhere(me, 'IAM_ASSIGN') || hasTenantWide(me, 'IAM_ROLE_EDIT') },
   { key: 'audit', label: 'Audit-Protokoll', visible: (me) => hasTenantWide(me, 'AUDIT_READ') },
 ];

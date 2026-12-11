@@ -34,7 +34,10 @@ PO-Entscheid ausstehend; **offen** = noch zu klären.
 | E-25 | Repository | ursprünglich privat; **geändert 2026-12-11 durch PO:** Repository öffentlich auf GitHub. Keine Lizenz vergeben – Nutzungsrechte bis zur Klärung (O-07) vorbehalten | entschieden (geändert) | 13 |
 | E-26 | Schutz gegen DB-/WAL-/Backup-Zugriff | **Variante B** verschlüsselter Eingangspuffer, Verbuchung nach Abschluss (berührt E-01 formal) | vorgeschlagen | 16 §2.7 |
 | E-27 | Register nach Restore | externes Freigabe-Journal, Sperrmodus, Rehydrierung | vorgeschlagen | 16 §4 |
-| E-28 | Benutzerverknüpfung | Vorab-Erfassung administrativer Benutzer über Benutzername; Bindung an (`issuer`, `sub`) beim ersten Login, danach unveränderlich | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0004 |
+| E-28 | Benutzerverknüpfung | Vorab-Erfassung über Benutzername; Erstbindung an (`issuer`, `sub`) nur für aktive Konten innerhalb der Bindungsfrist (Standard 14 Tage), bei erfasster E-Mail nur mit verifizierter, gleicher Adresse; atomar; danach unveränderlich | **entschieden mit Bedingungen (Zwischenreview):** Benutzername nur in Entwicklung; produktiv `issuer`/`sub` (bevorzugt) oder verifizierte E-Mail eines vertrauenswürdigen IdP; Wiederherstellungsverfahren im Backlog; **Modi SUBJECT (Standard), VERIFIED_EMAIL, USERNAME_DEV (nur development), Startverweigerung – umgesetzt (N-5)** | ADR-0004, ADR-0008 §2a |
+| E-30 | Sichtbarkeit globaler Konten | Sichtbarkeitsmodell akzeptiert; **abweichend:** Deaktivierung (und bindungsrelevante Felder) nur mandantenweit; exakte Suche ohne Wildcards, minimale Angaben, protokolliert, Rate-Limit vor Produktion | entschieden – umgesetzt (N-6, N-7) | ADR-0008 §1 |
+| E-30a | Eigenes Recht `IAM_USER_ADMIN` für Kontoverwaltung | genehmigt; Rollenvorlage `USER_ADMIN` | entschieden – umgesetzt | ADR-0008 |
+| E-30b | SoD-Konflikt durch Strukturänderung | ablehnen (409) mit auf den eigenen Bereich beschränkten Angaben; auch für künftige Stichtage | entschieden – umgesetzt | ADR-0009 |
 | E-29 | Zeitliche Gültigkeit von Strukturänderungen | Änderungen nur am Ende der Zeitachse (keine rückwirkenden Einfügungen); gleicher Stichtag ersetzt die Version des Tages, Vorher-Zustand im Audit | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0003 |
 
 ## 2. Offene Punkte
@@ -87,4 +90,6 @@ PO-Entscheid ausstehend; **offen** = noch zu klären.
 | R-12 | Rechtliches Risiko | unbekannt | hoch | O-02 | – |
 | R-13 | Restinformation durch ergebnisabhängige Verweigerung (H4) | gering | gering | einheitlicher Status, Seltenheit | neu |
 | R-14 | Verlust von DB **und** Freigabe-Journal | sehr gering | hoch | getrennte Ablage; Notfall: Sperrung | neu |
+| R-16 | Einschalten einer strengeren SoD-Einstellung bei bestehenden Konflikten wird nicht verhindert (Bericht weist sie aus) | gering | mittel | Einstellungen nur per SQL durch Betrieb; Trigger serialisiert; Bericht | neu |
+| R-17 | Abfragebegrenzung der Suche nur je Instanz (In-Memory) | gering | gering | vor horizontaler Skalierung gemeinsamen Zähler einführen | neu |
 | R-15 | Inkrement 1: MFA im Entwicklungs-Realm nicht erzwungen | – (nur Entwicklung) | – | Produktiv-Realm erzwingt MFA (vor produktiver Nutzung umzusetzen) | neu |

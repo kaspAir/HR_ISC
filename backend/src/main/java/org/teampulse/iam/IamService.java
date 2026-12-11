@@ -6,8 +6,15 @@ import org.teampulse.audit.Actor;
 import org.teampulse.audit.AuditService;
 import org.teampulse.common.AccessDeniedProblem;
 import org.teampulse.common.DomainException;
+import org.teampulse.common.InvariantLockRepository;
+import org.teampulse.common.TooManyRequestsProblem;
 import org.teampulse.common.StructureSnapshot;
+import org.teampulse.common.TeamPulseProperties;
 import org.teampulse.common.TenantContext;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -37,12 +44,33 @@ public class IamService {
     private final AuthorizationService authz;
     private final AuditService audit;
     private final TenantContext tenant;
+    private final TeamPulseProperties props;
+    private final Clock clock;
+    private final InvariantLockRepository lock;
+    private final SodGuard sod;
+    private final LookupRateLimiter lookupLimiter;
 
-    public IamService(IamRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant) {
+    public IamService(IamRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant,
+                      TeamPulseProperties props, Clock clock, InvariantLockRepository lock, SodGuard sod,
+                      LookupRateLimiter lookupLimiter) {
         this.repo = repo;
         this.authz = authz;
         this.audit = audit;
         this.tenant = tenant;
+        this.props = props;
+        this.clock = clock;
+        this.lock = lock;
+        this.sod = sod;
+        this.lookupLimiter = lookupLimiter;
+    }
+
+    /**
+     * N-1: Erster Schritt jeder invariantenrelevanten Änderung – Sperre erwerben und die zwischengespeicherte Sicht
+     * verwerfen, damit alle folgenden Prüfungen den nach der Sperre gültigen Zustand lesen.
+     */
+    private void lockInvariants() {
+        lock.acquire(tenant.tenantId());
+        authz.invalidate();
     }
 
     private Actor actor() {
@@ -51,19 +79,119 @@ public class IamService {
     }
 
     public boolean sod5Active() {
-        return !"false".equalsIgnoreCase(repo.setting(tenant.tenantId(), SETTING_SOD5).orElse("true"));
+        return sod.sod5Active();
     }
 
     // ---------------- Benutzer ----------------
+    //
+    // Modell (ADR-0008 §1, E-30, E-30a):
+    // - SEHEN: mandantenweites IAM_ASSIGN oder IAM_USER_ADMIN, oder mindestens eine wirksame Zuweisung im eigenen
+    //   IAM_ASSIGN-Bereich, oder das Konto wird (für den Anzeigenamen) verwaltet.
+    // - ANZEIGENAMEN ÄNDERN («manageable»): mandantenweites IAM_ASSIGN oder IAM_USER_ADMIN, oder alle wirksamen
+    //   Zuweisungen im eigenen Bereich, oder selbst erfasst ohne Zuweisung.
+    // - GLOBALE KONTOVERWALTUNG («administrable»): nur mandantenweites IAM_USER_ADMIN – Deaktivierung, Reaktivierung,
+    //   E-Mail, Identitätszuordnung (issuer/sub) und Erneuerung der Bindungsfrist. Eine bestehende Bindung ist
+    //   unveränderlich (Änderung nur über das Verfahren US-313).
 
-    public List<IamRepository.UserRow> listUsers() {
-        authz.requireAnywhere(Permission.IAM_ASSIGN);
-        return repo.listUsers(tenant.tenantId());
+    public record UserView(IamRepository.UserRow row, boolean manageable, boolean administrable) {
+    }
+
+    private record AccessContext(boolean tenantAssign, boolean userAdmin, List<Grant> myGrants, StructureSnapshot snapshot,
+                                 Map<UUID, List<IamRepository.AssignmentRow>> assignmentsByUser, UUID me,
+                                 LocalDate today) {
+        boolean seesAll() {
+            return tenantAssign || userAdmin;
+        }
+    }
+
+    private AccessContext accessContext() {
+        LocalDate today = authz.today();
+        Map<UUID, List<IamRepository.AssignmentRow>> byUser = new HashMap<>();
+        for (var a : repo.listAssignments(tenant.tenantId())) {
+            boolean effective = a.revokedAt() == null && (a.validTo() == null || a.validTo().isAfter(today));
+            if (effective) {
+                byUser.computeIfAbsent(a.userId(), k -> new ArrayList<>()).add(a);
+            }
+        }
+        return new AccessContext(authz.holdsTenantWide(Permission.IAM_ASSIGN),
+                authz.holdsTenantWide(Permission.IAM_USER_ADMIN), authz.currentGrants(),
+                authz.todaySnapshot(), byUser, authz.currentUser().id(), today);
+    }
+
+    private boolean coversAssignment(AccessContext c, IamRepository.AssignmentRow a) {
+        if (a.orgUnitId() == null) {
+            return c.tenantAssign();
+        }
+        return c.myGrants().stream().anyMatch(g -> g.validOn(c.today()) && g.permissions().contains(Permission.IAM_ASSIGN)
+                && (a.includeDescendants() ? GrantEvaluator.coversSubtree(g, a.orgUnitId(), c.snapshot())
+                : GrantEvaluator.covers(g, a.orgUnitId(), c.snapshot())));
+    }
+
+    private boolean manageable(AccessContext c, IamRepository.UserRow u) {
+        if (c.seesAll()) {
+            return true;
+        }
+        var assignments = c.assignmentsByUser().getOrDefault(u.id(), List.of());
+        if (assignments.isEmpty()) {
+            return c.me().equals(u.createdBy());
+        }
+        return assignments.stream().allMatch(a -> coversAssignment(c, a));
+    }
+
+    private boolean visible(AccessContext c, IamRepository.UserRow u) {
+        if (c.seesAll() || manageable(c, u)) {
+            return true;
+        }
+        return c.assignmentsByUser().getOrDefault(u.id(), List.of()).stream()
+                .anyMatch(a -> a.orgUnitId() != null && authz.allowsIn(Permission.IAM_ASSIGN, a.orgUnitId(), c.snapshot()));
+    }
+
+    private void requireAssignOrUserAdmin() {
+        AuthorizationTracker.markChecked();
+        if (!authz.holdsTenantWide(Permission.IAM_USER_ADMIN)) {
+            authz.requireAnywhere(Permission.IAM_ASSIGN);
+        }
+    }
+
+    /** Konten im eigenen Verwaltungs- bzw. Zuweisungsbereich (B-001). */
+    public List<UserView> listUsers() {
+        requireAssignOrUserAdmin();
+        AccessContext c = accessContext();
+        return repo.listUsers(tenant.tenantId()).stream()
+                .filter(u -> visible(c, u))
+                .map(u -> new UserView(u, manageable(c, u), c.userAdmin()))
+                .toList();
+    }
+
+    /** Minimalangaben der exakten Benutzersuche (N-7). */
+    public record LookupResult(UUID id, String username, String displayName) {
+    }
+
+    /**
+     * N-7: Suche ausschliesslich per exaktem Benutzernamen (keine Wildcards/Teilsuche; Eingaben ausserhalb des
+     * Benutzernamenformats werden abgelehnt), begrenzt je Person und protokolliert mit minimalen Angaben.
+     */
+    @Transactional
+    public java.util.Optional<LookupResult> lookupUser(String username) {
+        requireAssignOrUserAdmin();
+        String u = username == null ? "" : username.trim().toLowerCase();
+        if (!USERNAME.matcher(u).matches()) {
+            throw DomainException.invalid("LOOKUP_INVALID", "Nur ein vollständiger, exakter Benutzername ist zulässig.");
+        }
+        if (!lookupLimiter.tryAcquire(authz.currentUser().id())) {
+            throw new TooManyRequestsProblem();
+        }
+        var row = repo.findUserByUsername(tenant.tenantId(), u);
+        audit.record(tenant.tenantId(), actor(), "USER_LOOKUP", "user_account", row.map(r -> r.id()).orElse(null),
+                mapOf("found", row.isPresent()));
+        return row.map(r -> new LookupResult(r.id(), r.username(), r.displayName()));
     }
 
     @Transactional
-    public IamRepository.UserRow createUser(String username, String displayName, String email) {
-        authz.requireAnywhere(Permission.IAM_ASSIGN);
+    public UserView createUser(String username, String displayName, String email, String issuer, String subject) {
+        lockInvariants();
+        requireAssignOrUserAdmin();
+        boolean userAdmin = authz.holdsTenantWide(Permission.IAM_USER_ADMIN);
         String u = username == null ? "" : username.trim().toLowerCase();
         if (!USERNAME.matcher(u).matches()) {
             throw DomainException.invalid("USERNAME_INVALID",
@@ -72,32 +200,99 @@ public class IamService {
         if (displayName == null || displayName.isBlank()) {
             throw DomainException.invalid("DISPLAY_NAME_REQUIRED", "Anzeigename ist erforderlich.");
         }
+        String mail = blankToNull(email), iss = blankToNull(issuer), sub = blankToNull(subject);
+        if ((mail != null || iss != null || sub != null) && !userAdmin) {
+            // Bindungsrelevante Merkmale nur durch die mandantenweite Benutzeradministration (E-30)
+            throw new AccessDeniedProblem();
+        }
+        if ((iss == null) != (sub == null)) {
+            throw DomainException.invalid("IDENTITY_INCOMPLETE", "Aussteller und Subjekt nur gemeinsam angeben.");
+        }
         if (repo.findUserByUsername(tenant.tenantId(), u).isPresent()) {
             throw DomainException.conflict("USERNAME_TAKEN", "Benutzername ist bereits vergeben.");
         }
+        if (iss != null && repo.findUserBySubject(tenant.tenantId(), iss, sub).isPresent()) {
+            throw DomainException.conflict("IDENTITY_TAKEN", "Diese Identität ist bereits einem Konto zugeordnet.");
+        }
         UUID id = UUID.randomUUID();
-        repo.insertUser(tenant.tenantId(), id, u, displayName.trim(), blankToNull(email));
+        Instant deadline = iss == null ? linkDeadline() : null;
+        repo.insertUserWithIdentity(tenant.tenantId(), id, u, displayName.trim(), mail, authz.currentUser().id(),
+                deadline, iss, sub);
         audit.record(tenant.tenantId(), actor(), "USER_CREATED", "user_account", id,
-                mapOf("username", u, "displayName", displayName.trim()));
-        return repo.findUser(tenant.tenantId(), id).orElseThrow();
+                mapOf("username", u, "displayName", displayName.trim(), "identityAssigned", iss != null,
+                        "emailSet", mail != null, "linkExpiresAt", deadline == null ? null : deadline.toString()));
+        return new UserView(repo.findUser(tenant.tenantId(), id).orElseThrow(), true, userAdmin);
     }
 
+    /**
+     * Ändert ein Konto. {@code null} bedeutet «unverändert»; eine leere E-Mail entfernt sie.
+     * Statuswechsel, E-Mail und Identitätszuordnung nur mit mandantenweitem IAM_USER_ADMIN (E-30, E-30a).
+     */
     @Transactional
-    public IamRepository.UserRow updateUser(UUID id, String displayName, String email, String status) {
-        authz.requireAnywhere(Permission.IAM_ASSIGN);
-        var before = repo.findUser(tenant.tenantId(), id).orElseThrow(() -> DomainException.notFound("Benutzer"));
-        if (!"ACTIVE".equals(status) && !"DISABLED".equals(status)) {
+    public UserView updateUser(UUID id, String displayName, String email, String status, String issuer, String subject) {
+        lockInvariants();
+        requireAssignOrUserAdmin();
+        var before = repo.findUser(tenant.tenantId(), id).orElse(null);
+        AccessContext c = accessContext();
+        if (before == null) {
+            // Keine Existenzauskunft an eingeschränkte Personen
+            if (!c.seesAll()) throw new AccessDeniedProblem();
+            throw DomainException.notFound("Benutzer");
+        }
+        if (status != null && !"ACTIVE".equals(status) && !"DISABLED".equals(status)) {
             throw DomainException.invalid("STATUS_INVALID", "Status muss ACTIVE oder DISABLED sein.");
         }
-        if (id.equals(authz.currentUser().id()) && "DISABLED".equals(status)) {
+        String newStatus = status == null ? before.status() : status;
+        String newEmail = email == null ? before.email() : blankToNull(email);
+        String iss = blankToNull(issuer), sub = blankToNull(subject);
+        boolean statusChange = !newStatus.equals(before.status());
+        boolean emailChange = !java.util.Objects.equals(newEmail, before.email());
+        boolean identityChange = iss != null || sub != null;
+        boolean nameChange = displayName != null && !displayName.isBlank() && !displayName.trim().equals(before.displayName());
+
+        if ((statusChange || emailChange || identityChange) && !c.userAdmin()) {
+            throw new AccessDeniedProblem();
+        }
+        if (nameChange && !manageable(c, before)) {
+            throw new AccessDeniedProblem();
+        }
+        if (!statusChange && !emailChange && !identityChange && !nameChange && !c.userAdmin() && !manageable(c, before)) {
+            throw new AccessDeniedProblem();
+        }
+        if (id.equals(c.me()) && "DISABLED".equals(newStatus) && statusChange) {
             throw DomainException.conflict("SELF_DISABLE", "Das eigene Konto kann nicht deaktiviert werden.");
         }
-        String dn = displayName == null || displayName.isBlank() ? before.displayName() : displayName.trim();
-        repo.updateUser(tenant.tenantId(), id, dn, blankToNull(email), status);
+        if (identityChange) {
+            if (before.subject() != null) {
+                throw DomainException.conflict("BINDING_LOCKED",
+                        "Eine bestehende Identitätsbindung kann nur über das kontrollierte Verfahren (US-313) geändert werden.");
+            }
+            if (iss == null || sub == null) {
+                throw DomainException.invalid("IDENTITY_INCOMPLETE", "Aussteller und Subjekt nur gemeinsam angeben.");
+            }
+            if (repo.findUserBySubject(tenant.tenantId(), iss, sub).isPresent()) {
+                throw DomainException.conflict("IDENTITY_TAKEN", "Diese Identität ist bereits einem Konto zugeordnet.");
+            }
+            repo.assignIdentity(tenant.tenantId(), id, iss, sub);
+        }
+        String dn = nameChange ? displayName.trim() : before.displayName();
+        repo.updateUser(tenant.tenantId(), id, dn, newEmail, newStatus);
+        String renewed = null;
+        if (c.userAdmin() && before.subject() == null && !identityChange && "ACTIVE".equals(newStatus)) {
+            // Erneute Freigabe eines noch nicht gebundenen Kontos setzt die Bindungsfrist neu (B-002) – nur durch
+            // die Benutzeradministration, da bindungsrelevant.
+            Instant deadline = linkDeadline();
+            repo.renewLinkDeadline(tenant.tenantId(), id, deadline);
+            renewed = deadline.toString();
+        }
         audit.record(tenant.tenantId(), actor(), "USER_UPDATED", "user_account", id,
-                mapOf("before", mapOf("displayName", before.displayName(), "email", before.email(), "status", before.status()),
-                        "after", mapOf("displayName", dn, "email", blankToNull(email), "status", status)));
-        return repo.findUser(tenant.tenantId(), id).orElseThrow();
+                mapOf("displayNameChanged", nameChange, "emailChanged", emailChange, "identityAssigned", identityChange,
+                        "statusBefore", before.status(), "statusAfter", newStatus, "linkExpiresAt", renewed));
+        return new UserView(repo.findUser(tenant.tenantId(), id).orElseThrow(), manageable(c, before), c.userAdmin());
+    }
+
+    private Instant linkDeadline() {
+        return Instant.now(clock).plus(Duration.ofDays(props.security().linkValidityDaysOrDefault()));
     }
 
     // ---------------- Rollen ----------------
@@ -112,6 +307,7 @@ public class IamService {
 
     @Transactional
     public IamRepository.RoleRow createRole(String key, String name, String description, Set<Permission> permissions) {
+        lockInvariants();
         authz.requireTenantWide(Permission.IAM_ROLE_EDIT);
         String k = key == null ? "" : key.trim().toUpperCase();
         if (!ROLE_KEY.matcher(k).matches()) {
@@ -134,6 +330,7 @@ public class IamService {
 
     @Transactional
     public IamRepository.RoleRow updateRole(UUID id, String name, String description, Set<Permission> permissions) {
+        lockInvariants();
         authz.requireTenantWide(Permission.IAM_ROLE_EDIT);
         var before = repo.findRole(tenant.tenantId(), id).orElseThrow(() -> DomainException.notFound("Rolle"));
         LocalDate today = authz.today();
@@ -145,33 +342,17 @@ public class IamService {
         }
         Set<Permission> perms = permissions == null ? before.permissions() : EnumSet.copyOf(nonEmpty(permissions));
         String n = name == null || name.isBlank() ? before.name() : name.trim();
+        // Unvereinbarkeiten aller Inhaberinnen und Inhaber heute und an künftigen Stichtagen (N-1, N-3)
+        var existing = sod.allViolations(today);
         repo.updateRole(tenant.tenantId(), id, n, blankToNull(description));
         repo.replaceRolePermissions(id, perms);
-        // Unvereinbarkeiten aller Inhaberinnen und Inhaber erneut prüfen.
-        StructureSnapshot s = authz.todaySnapshot();
-        Map<UUID, List<String>> violations = new LinkedHashMap<>();
-        for (UUID holder : holdersOf(id)) {
-            var v = GrantEvaluator.sodViolations(repo.grantsOfUser(tenant.tenantId(), holder), s, sod5Active());
-            if (!v.isEmpty()) {
-                violations.put(holder, v.stream().map(GrantEvaluator.SodViolation::rule).toList());
-            }
-        }
-        if (!violations.isEmpty()) {
-            throw DomainException.conflict("SOD_VIOLATION",
-                    "Die Änderung würde für " + violations.size() + " Benutzer Unvereinbarkeiten erzeugen: "
-                            + violations.values().stream().flatMap(List::stream).distinct().toList());
-        }
+        sod.assertNoNewViolations(existing, today, authz, "SOD_VIOLATION",
+                "Die Rollenänderung würde Unvereinbarkeiten erzeugen.");
         audit.record(tenant.tenantId(), actor(), "ROLE_UPDATED", "role", id,
                 mapOf("before", mapOf("name", before.name(), "permissions", sorted(before.permissions())),
                         "after", mapOf("name", n, "permissions", sorted(perms))));
         authz.invalidate();
         return repo.findRole(tenant.tenantId(), id).orElseThrow();
-    }
-
-    private List<UUID> holdersOf(UUID roleId) {
-        return repo.listAssignments(tenant.tenantId()).stream()
-                .filter(a -> a.roleId().equals(roleId) && a.revokedAt() == null)
-                .map(IamRepository.AssignmentRow::userId).distinct().toList();
     }
 
     // ---------------- Zuweisungen ----------------
@@ -188,13 +369,16 @@ public class IamService {
     @Transactional
     public IamRepository.AssignmentRow assign(UUID userId, UUID roleId, UUID orgUnitId, boolean includeDescendants,
                                               LocalDate validFrom, LocalDate validTo, String note) {
+        // N-1: Sperre zuerst – alle folgenden Prüfungen lesen den Zustand nach der Sperre.
+        lockInvariants();
         StructureSnapshot s = authz.todaySnapshot();
         LocalDate today = authz.today();
-        // 1. Vergebende Person muss den Zielbereich mit IAM_ASSIGN abdecken (bei Vererbung inkl. Teilbaum).
+        boolean subtree = includeDescendants && orgUnitId != null;
+        // 1. Vergebende Person muss den Zielbereich heute mit IAM_ASSIGN abdecken (bei Vererbung inkl. Teilbaum).
         authz.require(Permission.IAM_ASSIGN, orgUnitId);
         CurrentUser me = authz.currentUser();
         List<Grant> myGrants = authz.currentGrants();
-        if (includeDescendants && orgUnitId != null && myGrants.stream().noneMatch(g -> g.validOn(today)
+        if (subtree && myGrants.stream().noneMatch(g -> g.validOn(today)
                 && g.permissions().contains(Permission.IAM_ASSIGN) && GrantEvaluator.coversSubtree(g, orgUnitId, s))) {
             throw new AccessDeniedProblem();
         }
@@ -213,31 +397,48 @@ public class IamService {
                 throw DomainException.conflict("SCOPE_INVALID", "Geltungsbereich ist heute keine aktive Organisationseinheit.");
             }
         }
-        // 3. Keine Rechteausweitung (SoD-3): Jedes Recht der Rolle muss die vergebende Person im Zielbereich besitzen.
+        // 3. Keine Rechteausweitung (SoD-3): Jedes Recht der Rolle muss die vergebende Person heute besitzen.
         for (Permission p : role.permissions()) {
             boolean ok = myGrants.stream().anyMatch(g -> g.validOn(today) && g.permissions().contains(p)
-                    && (includeDescendants && orgUnitId != null ? GrantEvaluator.coversSubtree(g, orgUnitId, s)
-                    : GrantEvaluator.covers(g, orgUnitId, s)));
+                    && (subtree ? GrantEvaluator.coversSubtree(g, orgUnitId, s) : GrantEvaluator.covers(g, orgUnitId, s)));
             if (!ok) {
                 throw DomainException.conflict("PRIVILEGE_ESCALATION",
                         "Rolle enthält das Recht " + p + ", das Sie im gewählten Bereich nicht besitzen.");
             }
         }
         LocalDate from = validFrom == null ? today : validFrom;
+        if (from.isBefore(today)) {
+            throw DomainException.invalid("VALIDITY_INVALID", "«Gültig ab» darf nicht in der Vergangenheit liegen.");
+        }
         if (validTo != null && !validTo.isAfter(from)) {
             throw DomainException.invalid("VALIDITY_INVALID", "«Gültig bis» muss nach «Gültig ab» liegen.");
         }
-        if (validTo != null && !validTo.isAfter(today)) {
-            throw DomainException.invalid("VALIDITY_INVALID", "Die Zuweisung wäre bereits abgelaufen.");
+        // 4. N-2: Die ganze Gültigkeit [from, validTo) muss lückenlos durch eigene gültige Zuweisungen gedeckt sein –
+        //    für IAM_ASSIGN und für jedes weitergegebene Recht, auch über künftige Strukturänderungen hinweg.
+        var snaps = sod.snapshots();
+        var changes = sod.structureChangesFrom(from);
+        var dates = GrantEvaluator.relevantDates(from, validTo, myGrants, changes);
+        Set<Permission> needed = EnumSet.of(Permission.IAM_ASSIGN);
+        needed.addAll(role.permissions());
+        for (Permission p : needed) {
+            LocalDate gap = GrantEvaluator.firstUncoveredDate(myGrants, p, orgUnitId, subtree, dates, snaps);
+            if (gap != null) {
+                throw DomainException.conflict("VALIDITY_EXCEEDS_GRANTOR",
+                        "Die Zuweisung reicht über Ihre eigene Berechtigung hinaus: Ab " + gap + " besitzen Sie das Recht "
+                                + p + " im gewählten Bereich nicht. Wählen Sie «Gültig bis» entsprechend.");
+            }
         }
-        var row = new IamRepository.AssignmentRow(UUID.randomUUID(), userId, roleId, orgUnitId,
-                orgUnitId != null && includeDescendants, from, validTo, me.id(), blankToNull(note), null, null, null);
-        // 4. Unvereinbarkeiten (SoD-1, SoD-2, SoD-5).
+        var row = new IamRepository.AssignmentRow(UUID.randomUUID(), userId, roleId, orgUnitId, subtree, from, validTo,
+                me.id(), blankToNull(note), null, null, null);
+        // 5. Unvereinbarkeiten (SoD-1, -2, -5) heute und an allen künftigen Stichtagen (N-3).
         List<Grant> resulting = new ArrayList<>(repo.grantsOfUser(tenant.tenantId(), userId));
         resulting.add(IamRepository.toGrant(row, role));
-        var violations = GrantEvaluator.sodViolations(resulting, s, sod5Active());
+        var violations = sod.violationsOverTime(userId, resulting, today, snaps, sod.structureChangesFrom(today), sod5Active());
         if (!violations.isEmpty()) {
-            throw DomainException.conflict(violations.get(0).rule().replace('-', '_'), violations.get(0).message());
+            var v = violations.get(0);
+            String when = v.firstDate().isAfter(today) ? " (ab " + v.firstDate() + " aufgrund geplanter Änderungen)" : "";
+            throw DomainException.conflict(v.rule().replace('-', '_'), v.message() + when,
+                    mapOf("rule", v.rule(), "firstDate", v.firstDate().toString()));
         }
         repo.insertAssignment(tenant.tenantId(), row);
         audit.record(tenant.tenantId(), actor(), "ROLE_ASSIGNED", "role_assignment", row.id(),
@@ -250,13 +451,19 @@ public class IamService {
 
     @Transactional
     public void revoke(UUID assignmentId) {
+        lockInvariants();
         var a = repo.findAssignment(tenant.tenantId(), assignmentId).orElse(null);
         if (a == null) {
             // Gleiches Verhalten wie bei fehlender Berechtigung (keine Enumeration).
             authz.requireTenantWide(Permission.IAM_ASSIGN);
             throw DomainException.notFound("Zuweisung");
         }
-        authz.require(Permission.IAM_ASSIGN, a.orgUnitId());
+        // Gleiche Abdeckung wie bei der Vergabe: vererbte Zuweisungen nur mit Recht auf dem ganzen Teilbaum (B-003).
+        if (a.includeDescendants() && a.orgUnitId() != null) {
+            authz.requireSubtree(Permission.IAM_ASSIGN, a.orgUnitId());
+        } else {
+            authz.require(Permission.IAM_ASSIGN, a.orgUnitId());
+        }
         if (a.revokedAt() != null) {
             throw DomainException.conflict("ALREADY_REVOKED", "Zuweisung ist bereits widerrufen.");
         }
@@ -266,21 +473,19 @@ public class IamService {
                         "orgUnitId", a.orgUnitId() == null ? null : a.orgUnitId().toString()));
     }
 
-    public record UserSod(UUID userId, String username, List<GrantEvaluator.SodViolation> violations) {
+    public record UserSod(UUID userId, String username, List<SodGuard.TimedViolation> violations) {
     }
 
-    /** Aktuelle Unvereinbarkeiten über alle Benutzer – z. B. nach Strukturänderungen (Bericht). */
+    /** Bestehende und bereits absehbare künftige Unvereinbarkeiten über alle Konten (Bericht). */
     public List<UserSod> sodReport() {
         authz.requireTenantWide(Permission.IAM_ASSIGN);
-        StructureSnapshot s = authz.todaySnapshot();
-        boolean sod5 = sod5Active();
-        List<UserSod> result = new ArrayList<>();
-        for (var u : repo.listUsers(tenant.tenantId())) {
-            var v = GrantEvaluator.sodViolations(repo.grantsOfUser(tenant.tenantId(), u.id()), s, sod5);
-            if (!v.isEmpty()) {
-                result.add(new UserSod(u.id(), u.username(), v));
-            }
+        Map<UUID, List<SodGuard.TimedViolation>> byUser = new LinkedHashMap<>();
+        for (var v : sod.allViolations(authz.today()).values()) {
+            byUser.computeIfAbsent(v.userId(), k -> new ArrayList<>()).add(v);
         }
+        List<UserSod> result = new ArrayList<>();
+        byUser.forEach((uid, list) -> result.add(new UserSod(uid,
+                repo.findUser(tenant.tenantId(), uid).map(IamRepository.UserRow::username).orElse("?"), list)));
         return result;
     }
 

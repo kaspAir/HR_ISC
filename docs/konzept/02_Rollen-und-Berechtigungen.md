@@ -26,6 +26,7 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 | `ORG_READ` / `ORG_EDIT` | Struktur lesen / OE anlegen, ändern, verschieben, archivieren | Struktur |
 | `IAM_ASSIGN` | Rollen im eigenen Geltungsbereich zuweisen (nur Rollen ≤ eigene Rechte) | Berechtigung |
 | `IAM_ROLE_EDIT` | Rollen (Bündel von Katalogrechten) definieren und ändern (mandantenweit) | Berechtigung |
+| `IAM_USER_ADMIN` | Globale Kontoverwaltung: Konten deaktivieren/reaktivieren, E-Mail und Identitätszuordnung (mandantenweit, E-30a) | Berechtigung |
 | `RESULT_PUBLISH` | Ausgewählte freigegebene Aggregate und Massnahmen für Mitarbeitende freigeben (E-10) | Ergebnis |
 | `QNR_EDIT_CORE` | Kernfragen/-fragebogen bearbeiten und veröffentlichen | Fragebogen |
 | `QNR_EDIT_SUPPLEMENT` | Zusatzfragen für eine OE bearbeiten | Fragebogen |
@@ -45,6 +46,7 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 |---|---|---|
 | Technische Administration | `SYS_OPERATE` | Mandant (ohne Ergebnisse!) |
 | Organisationsadministration | `ORG_*`, `IAM_ASSIGN`, `IAM_ROLE_EDIT` | Mandant |
+| Benutzeradministration | `IAM_USER_ADMIN`, `ORG_READ` | Mandant |
 | Fragebogenverantwortung Kern | `QNR_EDIT_CORE` | Wurzel-OE |
 | Kampagnenverantwortung | `ORG_READ`, `CAMPAIGN_MANAGE`, `QNR_EDIT_SUPPLEMENT` | Bereich/Abteilung, vererbt |
 | Führungsperson | `ORG_READ`, `RESULT_READ`, `RESULT_EXPORT`, `RESULT_PUBLISH`, `GROUP_REQUEST`, `MEASURE_*`, `QNR_EDIT_SUPPLEMENT` | eigene OE, vererbt |
@@ -52,6 +54,15 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 | Token-Verteilung | `ORG_READ`, `TOKEN_ISSUE` (ohne Ergebniszugriff, SoD-5) | Bereich/Team |
 | Datenschutzverantwortung | `GROUP_APPROVE`, `PRIVACY_CONFIG`, `AUDIT_READ` | Wurzel-OE |
 | Revision | `AUDIT_READ`, `ORG_READ` | Wurzel-OE |
+
+## 3a. Globale Benutzerkonten und bereichsbezogene Verwaltung (Nachbesserung B-001)
+
+Konten sind mandantenweit eindeutig; Rechte entstehen nur über bereichsbezogene Zuweisungen. Eine Person mit
+`IAM_ASSIGN` **sieht** ein Konto nur, wenn mindestens eine wirksame Zuweisung in ihrem Bereich liegt, und **verwaltet**
+es (ändern, deaktivieren, E-Mail einsehen) nur, wenn alle wirksamen Zuweisungen in ihrem Bereich liegen oder sie es
+erfasst hat und es noch keine Zuweisung hat; mandantenweites `IAM_ASSIGN` sieht und verwaltet alle Konten. Konten
+anderer Bereiche werden nur über den exakten Benutzernamen gefunden (für Zuweisungen im eigenen Bereich).
+Einzelheiten und Begründung: [ADR-0008](../adr/0008-kontosichtbarkeit-kontobindung-pruefabdeckung.md).
 
 ## 4. Trennung technische Administration / Ergebniszugriff (IAM-06)
 
