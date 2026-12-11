@@ -28,6 +28,12 @@
 > verifizierte E-Mail, atomare Bindung), und die Grenzen des Aspekts (Ziff. 4) sind in
 > [ADR-0008](0008-kontosichtbarkeit-kontobindung-pruefabdeckung.md) dokumentiert.
 
+> **Nachtrag (Zwischenreview, PO-Entscheid E-28):** Die Erstbindung über den Benutzernamen (Ziff. 3) ist **nur
+> in der Entwicklungsumgebung** zulässig. Produktive administrative Konten werden vorab über (`issuer`, `sub`)
+> zugeordnet (bevorzugt) oder über eine vorab erfasste, vom vertrauenswürdigen IdP verifizierte E-Mail.
+> Atomare Bindung, Frist und Statusprüfung bleiben. Umsetzung ausstehend (N-5, US-314); ein kontrolliertes
+> Verfahren zur Wiederherstellung/Änderung der Bindung ist im Backlog (US-313). Details: ADR-0008 §2a.
+
 ## Alternativen
 
 - **Backend-for-Frontend** (Session-Cookie, Token nur serverseitig): höherer Schutz gegen Token-Diebstahl per XSS, aber mehr Komplexität (CSRF, Sessions). Vor der Produktivsetzung neu zu bewerten (offener Punkt).

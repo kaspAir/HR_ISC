@@ -21,6 +21,14 @@ Folgerungen:
 - Neue Konten erhalten `created_by`. Ohne Zuweisung verwaltet sie nur die erfassende Person bzw. die mandantenweite Verwaltung.
 - Der Widerruf einer vererbten Zuweisung verlangt dieselbe Abdeckung wie ihre Vergabe, also `IAM_ASSIGN` auf dem ganzen Teilbaum.
 
+**PO-Entscheid E-30 (Zwischenreview), Umsetzung ausstehend (N-6, N-7):**
+- Die **Deaktivierung/Reaktivierung** eines Kontos und die Änderung **bindungsrelevanter Felder** (E-Mail, `issuer`/`sub`) sind
+  nur mit mandantenweiter Benutzeradministration möglich. Bereichsadministrationen verwalten Rollen in ihrem Bereich und
+  dürfen den Anzeigenamen vollständig verwalteter Konten ändern. Ob dafür ein eigenes Recht `IAM_USER_ADMIN` eingeführt wird,
+  ist offen (E-30a).
+- Für die exakte Suche gilt: keine Wildcards oder Teilsuchen, Antwort nur `id`, `username`, `displayName`, Protokollierung
+  jeder Suche (`USER_LOOKUP`), Begrenzung der Abfragehäufigkeit spätestens vor produktiver Nutzung.
+
 **Restinformation:** Die exakte Suche und die Meldung «Benutzername bereits vergeben» verraten, ob ein Benutzername existiert. Das ist akzeptiert, weil Benutzernamen administrativer Konten keine Teilnehmenden betreffen. Mit Rate-Limit (Inkrement 5) wird es weiter begrenzt.
 
 ## 2. Erstbindung an die OIDC-Identität (B-002)
@@ -39,6 +47,18 @@ Folgerungen:
 5. Jede Bindung erscheint im Audit-Protokoll (`USER_LINKED`) und in der Oberfläche («noch nie angemeldet» bzw. verknüpft). Abgewiesene Versuche werden ohne Token-Inhalt geloggt.
 
 **Verbleibende Voraussetzung (organisatorisch):** Der Benutzername im IdP darf nur der berechtigten Person zugeordnet und nicht frei wählbar sein. Im Realm sind Selbstregistrierung und Änderung des Benutzernamens deaktiviert. Bei einem zentralen IdP mit veränderlichen oder wiederverwendbaren Benutzernamen ist für die Vorab-Erfassung eine unveränderliche Kennung zu verwenden oder die E-Mail-Bindung verpflichtend zu machen (Konfigurationsentscheid vor der Anbindung).
+
+## 2a. PO-Entscheid E-28 (Zwischenreview) – Auswirkungen, Umsetzung ausstehend
+
+| Modus (`teampulse.security.binding-mode`) | Erstbindung | Zulässig |
+|---|---|---|
+| `SUBJECT` (Standard, bevorzugt) | nur wenn das Token genau die vorab erfassten `issuer`/`sub` trägt | überall |
+| `VERIFIED_EMAIL` | vorab erfasste E-Mail (Pflicht) = verifizierte E-Mail im Token eines vertrauenswürdigen Ausstellers | überall |
+| `USERNAME_DEV` | Benutzername (heutiges Verfahren) | nur bei `teampulse.environment=development`; sonst verweigert die Anwendung den Start (fail closed) |
+
+Atomare Bindung, Frist und Statusprüfung gelten in allen Modi. `issuer`, `sub` und E-Mail sind bindungsrelevant und nur
+mandantenweit änderbar (E-30). Neu im Backlog sind US-313 (kontrollierte Wiederherstellung bzw. Änderung einer Bindung,
+Vier-Augen-Prinzip) und US-314 (Bindungsmodi). Beurteilung: `docs/Beurteilung-Zwischenreview-Inkrement-1.md`.
 
 ## 3. Vollständigkeit der Autorisierung (B-003)
 

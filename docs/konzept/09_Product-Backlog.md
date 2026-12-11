@@ -47,6 +47,8 @@ Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md). **v0.2:** Anpas
 | US-310 | Ausnahmeverfahren SoD-5 mit protokollierter organisatorischer Freigabe (v0.2). | M | AK-IAM-8 |
 | US-311 | Ausdrückliche historische Zuweisung auf Kampagnen-Schnappschuss (v0.2, E-06). | M | AK-IAM-9 |
 | US-312 | Mandantenweite Zuweisungen (Scope «gesamter Mandant»). | M | AK-IAM-3 |
+| US-313 | Kontrolliertes Verfahren zur Wiederherstellung/Änderung einer Identitätsbindung (Vier-Augen, Begründung, Audit) (E-28). | M | – |
+| US-314 | Bindungsmodi `SUBJECT`/`VERIFIED_EMAIL`/`USERNAME_DEV` (nur Entwicklung), Fail-closed-Start, Erfassung von `issuer`/`sub` (E-28). | M | – |
 | US-307 | Vier-Augen-Prinzip für Ergebnisrollen (SoD-4). | S | – |
 | US-308 | IdP-Gruppen auf Rollenzuweisungen abbilden. | S | – |
 
