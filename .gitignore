@@ -13,3 +13,4 @@ frontend/coverage/
 # Testausgaben
 tools/e2e/node_modules/
 tools/e2e/test-results/
+*.tsbuildinfo
