@@ -67,6 +67,7 @@ Alle Benutzer verwenden das Passwort aus `.env` (`TP_DEV_USER_PASSWORD`).
 | `revision` | Revision | gesamter Mandant |
 | `technik` | Technische Administration (ohne Fachzugriff) | gesamter Mandant |
 | `benutzerverwaltung` | Benutzeradministration (Konten, ohne Rollenvergabe) | gesamter Mandant |
+| `fragebogen.kern`, `fragebogen.kern2` | Fragebogenverantwortung Kern (zwei Personen für das Vier-Augen-Prinzip) | gesamter Mandant |
 
 Keycloak-Administrationskonsole: http://localhost:8480/auth/admin. Benutzer `kcadmin`, Passwort `KC_ADMIN_PASSWORD` aus `.env`.
 

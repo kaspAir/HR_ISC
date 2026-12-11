@@ -49,6 +49,11 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-FB-2 | UPDATE auf eine veröffentlichte Frage-/Fragebogenversion scheitert auf DB-Ebene (Trigger), auch bei direktem SQL. | A |
 | AK-FB-3 | Eine untergeordnete OE kann Kernfragen weder entfernen noch ändern (kein API-Pfad; Versuch über generische Endpunkte → 403). Verbindliche Zusatzfragen der Abteilung erscheinen bei allen Teams darunter. | A |
 | AK-FB-4 | Der effektive Fragebogen entspricht der Formel in Dok. 04 §2 (Golden-Tests mit 3-Ebenen-Struktur). | A |
+| AK-FB-6 | Kategorien (Kern und je OE) mit mehrsprachigen Bezeichnungen und Reihenfolge; der effektive Fragebogen ist nach Kategorie-Reihenfolge und Position geordnet. | A |
+| AK-FB-7 | Je Frage höchstens ein Entwurf; nur Entwürfe sind bearbeitbar; eine neue Version entsteht aus der zuletzt veröffentlichten; Fragebogen lassen sich nur mit veröffentlichten Fragen veröffentlichen. | A |
+| AK-FB-8 | Archivierte Fragen/Kategorien sind für neue Entwürfe gesperrt; ihre Historie bleibt lesbar. | A |
+| AK-FB-9 | Kern nur mit mandantenweitem QNR_EDIT_CORE; Zusatz der OE X nur mit QNR_EDIT_SUPPLEMENT auf X; Lesen/Vorschau nur im eigenen Bereich; unbekannte Objekte ohne Existenzauskunft. | A |
+| AK-FB-10 | Vergleichbarkeitserklärung: beantragende Person kann nicht selbst entscheiden (Dienst und DB); entschiedene Erklärungen unveränderlich; Skalen-/Polaritätswechsel nicht erklärbar. | A |
 | AK-FB-5 | Zeitreihen verbinden nur Werte gleicher Frageversion oder erklärter Vergleichbarkeitsfamilie; bei Skalenänderung ist eine Erklärung nicht möglich. | A |
 
 ### Umfragen (UM)

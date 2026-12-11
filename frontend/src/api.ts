@@ -163,3 +163,119 @@ export interface SodEntry {
   username: string;
   violations: { rule: string; message: string }[];
 }
+
+// ---------- Fragebogenmanagement (Inkrement 2.1) ----------
+
+export interface Labels {
+  de: string | null;
+  fr?: string | null;
+  it?: string | null;
+  en?: string | null;
+}
+
+export interface QnrScope {
+  canEditCore: boolean;
+  canReadCore: boolean;
+  editableUnits: string[];
+  readableUnits: string[];
+}
+
+export interface QCategory {
+  id: string;
+  ownerOrgUnitId: string | null;
+  key: string;
+  labels: Labels;
+  sortOrder: number;
+  status: 'ACTIVE' | 'ARCHIVED';
+}
+
+export interface QVersion {
+  id: string;
+  versionNo: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  text: Labels;
+  help: Labels | null;
+  categoryId: string;
+  polarity: 'POSITIVE' | 'NEGATIVE';
+  allowNotApplicable: boolean;
+  scale: string;
+  contentHash: string | null;
+  createdAt: string;
+  publishedAt: string | null;
+}
+
+export interface QQuestion {
+  id: string;
+  key: string;
+  ownerOrgUnitId: string | null;
+  status: 'ACTIVE' | 'ARCHIVED';
+  versions: QVersion[];
+}
+
+export interface QItem {
+  questionVersionId: string;
+  questionId: string;
+  position: number;
+  bindingForDescendants: boolean;
+}
+
+export interface QQuestionnaireVersion {
+  id: string;
+  versionNo: number;
+  status: 'DRAFT' | 'PUBLISHED';
+  contentHash: string | null;
+  createdAt: string;
+  publishedAt: string | null;
+  items: QItem[];
+}
+
+export interface QQuestionnaire {
+  id: string;
+  ownerOrgUnitId: string | null;
+  kind: 'CORE' | 'SUPPLEMENT';
+  name: string;
+  status: string;
+  versions: QQuestionnaireVersion[];
+}
+
+export interface QPreviewEntry {
+  number: number;
+  origin: 'CORE' | 'INHERITED' | 'OWN';
+  originOrgUnitId: string | null;
+  originOrgUnitName: string | null;
+  questionId: string;
+  questionKey: string;
+  versionId: string;
+  versionNo: number;
+  versionStatus: 'DRAFT' | 'PUBLISHED';
+  text: Labels;
+  help: Labels | null;
+  category: QCategory | null;
+  polarity: string;
+  allowNotApplicable: boolean;
+  scale: string;
+  comparableWithEarlierVersions: boolean;
+}
+
+export interface QPreview {
+  orgUnitId: string;
+  date: string;
+  drafts: boolean;
+  entries: QPreviewEntry[];
+  notes: string[];
+  scale: { key: string; values: { value: number; labelDe: string }[]; notApplicableLabelDe: string; unansweredAllowed: boolean };
+}
+
+export interface QDeclaration {
+  id: string;
+  questionId: string;
+  fromVersionId: string;
+  toVersionId: string;
+  reason: string;
+  status: 'REQUESTED' | 'APPROVED' | 'REJECTED';
+  requestedBy: string;
+  requestedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+}

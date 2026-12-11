@@ -3,7 +3,10 @@ package org.teampulse.it;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.teampulse.iam.Permission;
+import org.teampulse.questionnaire.QnrModel;
+import org.teampulse.questionnaire.QuestionnaireRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,7 +26,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PermissionMatrixIT extends AbstractIT {
 
     // Testorganisation: ROOT → VS1 → {T1, T2}; ROOT → VS2 → {T3}
-    UUID root, vs1, vs2, t1, t2, t3, type, emailTarget;
+    UUID root, vs1, vs2, t1, t2, t3, type, emailTarget, coreCategory, rootCategory;
+
+    @Autowired
+    QuestionnaireRepository qnrRepo;
     final Map<UUID, UUID> parentOf = new HashMap<>();
     final Map<UUID, String> names = new HashMap<>();
 
@@ -42,6 +48,8 @@ class PermissionMatrixIT extends AbstractIT {
             new Endpoint("GET audit head", Permission.AUDIT_READ, true, false),
             new Endpoint("GET users", Permission.IAM_ASSIGN, false, false),
             new Endpoint("PUT user email", Permission.IAM_USER_ADMIN, true, false),
+            new Endpoint("POST core question", Permission.QNR_EDIT_CORE, true, false),
+            new Endpoint("POST supplement question", Permission.QNR_EDIT_SUPPLEMENT, false, true),
             new Endpoint("GET sod-report", Permission.IAM_ASSIGN, true, false));
 
     @BeforeAll
@@ -50,11 +58,21 @@ class PermissionMatrixIT extends AbstractIT {
         type = typeId(admin);
         root = createUnit(admin, null, type, "Matrix-Wurzel");
         emailTarget = createUser(unique("matrix-ziel"));
+        coreCategory = UUID.randomUUID();
+        rootCategory = UUID.randomUUID();
+        var labels = new QnrModel.Labels("Matrix", null, null, null);
+        qnrRepo.insertCategory(tenant.tenantId(), new QnrModel.Category(coreCategory, null,
+                "M_" + UUID.randomUUID().toString().substring(0, 6).toUpperCase().replace('-', '_'), labels, 0,
+                QnrModel.Status.ACTIVE), null);
         vs1 = createUnit(admin, root, type, "Matrix-VS1");
         vs2 = createUnit(admin, root, type, "Matrix-VS2");
         t1 = createUnit(admin, vs1, type, "Matrix-T1");
         t2 = createUnit(admin, vs1, type, "Matrix-T2");
         t3 = createUnit(admin, vs2, type, "Matrix-T3");
+        qnrRepo.insertCategory(tenant.tenantId(), new QnrModel.Category(rootCategory, root,
+                "M_" + UUID.randomUUID().toString().substring(0, 6).toUpperCase().replace('-', '_'),
+                new QnrModel.Labels("Matrix Wurzel", null, null, null), 0,
+                QnrModel.Status.ACTIVE), null);
         parentOf.put(vs1, root);
         parentOf.put(vs2, root);
         parentOf.put(t1, vs1);
@@ -102,6 +120,12 @@ class PermissionMatrixIT extends AbstractIT {
                     "labelDe", "Matrix", "maySurveyUnit", false, "sortOrder", 0, "active", true)).status();
             case "GET audit head" -> getAs(user, "/api/audit/head").status();
             case "GET users" -> getAs(user, "/api/iam/users").status();
+            case "POST core question" -> postAs(user, "/api/qnr/questions", Map.of("owner", "core",
+                    "key", "M." + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                    "content", Map.of("text", Map.of("de", "Matrixfrage"), "categoryId", coreCategory, "polarity", "POSITIVE"))).status();
+            case "POST supplement question" -> postAs(user, "/api/qnr/questions", Map.of("owner", target.toString(),
+                    "key", "M." + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                    "content", Map.of("text", Map.of("de", "Matrixfrage"), "categoryId", rootCategory, "polarity", "POSITIVE"))).status();
             case "PUT user email" -> putAs(user, "/api/iam/users/" + emailTarget,
                     Map.of("email", unique("m") + "@teampulse.invalid")).status();
             case "GET sod-report" -> getAs(user, "/api/iam/sod-report").status();

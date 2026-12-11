@@ -61,18 +61,18 @@ Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md) (Inkrement 2 auf
 
 | ID | Story | Prio | AK |
 |---|---|---|---|
-| US-401 | Kernfragen mit stabiler ID, Kategorie, Skala, Polarität anlegen; Versionen erzeugen. | M | AK-FB-1 |
-| US-402 | Kernfragebogen-Version veröffentlichen (danach unveränderlich). | M | AK-FB-2 |
-| US-403 | Zusatzfragebogen je OE pflegen, je Frage «verbindlich für Untereinheiten». | M | AK-FB-3 |
-| US-404 | Teamzusatzfragen pflegen. | M | AK-FB-3 |
-| US-405 | Effektiven Fragebogen einer Befragungseinheit in der Vorschau sehen. | M | AK-FB-4 |
-| US-406 | Versionen-Diff anzeigen. | S | – |
-| US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). | M (v0.2) | AK-FB-5 |
-| US-408 | Fragekategorien (Kern und je OE) mit mehrsprachigen Bezeichnungen und konfigurierbarer Reihenfolge verwalten (Inkrement 2.1). | M | AK-FB-6 |
-| US-409 | Entwürfe von Fragen und Fragebogen bearbeiten; veröffentlichte Versionen unveränderlich; neue Version aus veröffentlichter erzeugen (Inkrement 2.1). | M | AK-FB-2, AK-FB-7 |
-| US-410 | Nicht mehr benötigte Fragen und Kategorien archivieren (keine Aufnahme in neue Entwürfe, Historie bleibt) (Inkrement 2.1). | M | AK-FB-8 |
-| US-411 | Reihenfolge der Fragen im Fragebogen konfigurieren (Inkrement 2.1). | M | AK-FB-6 |
-| US-412 | Berechtigungen für Fragebogenverwaltung entlang der Hierarchie (Kern: QNR_EDIT_CORE mandantenweit; Zusatz: QNR_EDIT_SUPPLEMENT auf der OE) (Inkrement 2.1). | M | AK-FB-9 |
+| US-401 | Kernfragen mit stabiler ID, Kategorie, Skala, Polarität anlegen; Versionen erzeugen. **Umgesetzt (2.1).** | M | AK-FB-1 |
+| US-402 | Kernfragebogen-Version veröffentlichen (danach unveränderlich). **Umgesetzt (2.1).** | M | AK-FB-2 |
+| US-403 | Zusatzfragebogen je OE pflegen, je Frage «verbindlich für Untereinheiten». **Umgesetzt (2.1).** | M | AK-FB-3 |
+| US-404 | Teamzusatzfragen pflegen. **Umgesetzt (2.1).** | M | AK-FB-3 |
+| US-405 | Effektiven Fragebogen einer Befragungseinheit in der Vorschau sehen. **Umgesetzt (2.1).** | M | AK-FB-4 |
+| US-406 | Versionen-Diff anzeigen. **Teilweise (2.1): Versionsübersicht mit allen Fassungen; kein zeichengenauer Text-Diff.** | S | – |
+| US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). **Umgesetzt (2.1).** | M (v0.2) | AK-FB-5 |
+| US-408 | Fragekategorien (Kern und je OE) mit mehrsprachigen Bezeichnungen und konfigurierbarer Reihenfolge verwalten (Inkrement 2.1). **Umgesetzt (2.1).** | M | AK-FB-6 |
+| US-409 | Entwürfe von Fragen und Fragebogen bearbeiten; veröffentlichte Versionen unveränderlich; neue Version aus veröffentlichter erzeugen (Inkrement 2.1). **Umgesetzt (2.1).** | M | AK-FB-2, AK-FB-7 |
+| US-410 | Nicht mehr benötigte Fragen und Kategorien archivieren (keine Aufnahme in neue Entwürfe, Historie bleibt) (Inkrement 2.1). **Umgesetzt (2.1).** | M | AK-FB-8 |
+| US-411 | Reihenfolge der Fragen im Fragebogen konfigurieren (Inkrement 2.1). **Umgesetzt (2.1).** | M | AK-FB-6 |
+| US-412 | Berechtigungen für Fragebogenverwaltung entlang der Hierarchie (Kern: QNR_EDIT_CORE mandantenweit; Zusatz: QNR_EDIT_SUPPLEMENT auf der OE) (Inkrement 2.1). **Umgesetzt (2.1).** | M | AK-FB-9 |
 
 ## EP-05 Kampagnen und Teilnahme (UM)
 

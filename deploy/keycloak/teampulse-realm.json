@@ -232,6 +232,38 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "fragebogen.kern",
+      "enabled": true,
+      "firstName": "Fragebogenverantwortung Kern A",
+      "lastName": "Synthetisch",
+      "email": "fragebogen.kern@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "fragebogen.kern2",
+      "enabled": true,
+      "firstName": "Fragebogenverantwortung Kern B",
+      "lastName": "Synthetisch",
+      "email": "fragebogen.kern2@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
     }
   ],
   "editUsernameAllowed": false,

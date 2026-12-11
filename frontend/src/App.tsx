@@ -8,8 +8,9 @@ import { TypesPage } from './pages/TypesPage';
 import { UsersPage } from './pages/UsersPage';
 import { RolesPage } from './pages/RolesPage';
 import { AuditPage } from './pages/AuditPage';
+import { QuestionnairePage } from './pages/QuestionnairePage';
 
-type PageKey = 'struktur' | 'typen' | 'benutzer' | 'rollen' | 'audit';
+type PageKey = 'struktur' | 'typen' | 'fragebogen' | 'benutzer' | 'rollen' | 'audit';
 
 interface NavItem {
   key: PageKey;
@@ -20,6 +21,11 @@ interface NavItem {
 const NAV: NavItem[] = [
   { key: 'struktur', label: 'Organisation', visible: (me) => hasAnywhere(me, 'ORG_READ') },
   { key: 'typen', label: 'Einheitstypen', visible: (me) => hasAnywhere(me, 'ORG_READ') },
+  {
+    key: 'fragebogen',
+    label: 'Fragebogen',
+    visible: (me) => hasAnywhere(me, 'QNR_EDIT_CORE') || hasAnywhere(me, 'QNR_EDIT_SUPPLEMENT') || hasAnywhere(me, 'CAMPAIGN_MANAGE'),
+  },
   { key: 'benutzer', label: 'Benutzer & Berechtigungen', visible: (me) => hasAnywhere(me, 'IAM_ASSIGN') || hasTenantWide(me, 'IAM_USER_ADMIN') },
   { key: 'rollen', label: 'Rollen', visible: (me) => hasAnywhere(me, 'IAM_ASSIGN') || hasTenantWide(me, 'IAM_ROLE_EDIT') },
   { key: 'audit', label: 'Audit-Protokoll', visible: (me) => hasTenantWide(me, 'AUDIT_READ') },
@@ -130,6 +136,7 @@ export function App() {
         {!active && <Notice>Ihrem Konto sind keine administrativen Funktionen zugewiesen.</Notice>}
         {active === 'struktur' && <StructurePage me={me} />}
         {active === 'typen' && <TypesPage me={me} />}
+        {active === 'fragebogen' && <QuestionnairePage me={me} />}
         {active === 'benutzer' && <UsersPage me={me} />}
         {active === 'rollen' && <RolesPage me={me} />}
         {active === 'audit' && <AuditPage />}

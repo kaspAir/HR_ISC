@@ -53,7 +53,7 @@ class ArchitectureTest {
     @Test
     void reineDomaenenlogikOhneSpringUndDatenbank() {
         noClasses().that().haveSimpleNameStartingWith("Structure").or().haveSimpleName("GrantEvaluator")
-                .or().haveSimpleName("CanonicalJson")
+                .or().haveSimpleName("CanonicalJson").or().haveSimpleName("EffectiveQuestionnaire")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "java.sql..")
                 .check(classes);
     }
@@ -91,6 +91,7 @@ class ArchitectureTest {
     void bereichsunabhaengigePruefungenNurAnFreigegebenenStellen() {
         java.util.Set<String> allowed = java.util.Set.of(
                 "OrgService.listTypes",          // Typen = Mandantenkonfiguration
+                "QuestionnaireService.scope",    // Bereichsliste für die Oberfläche (gefiltert per coveredUnits)
                 "IamService.requireAssignOrUserAdmin", // Einstieg Kontoverwaltung; danach Prüfung je Konto/Feld (E-30)
                 "OrgService.structureAt",        // Ergebnis wird per coveredUnits gefiltert
                 "IamController.permissions",     // statischer Rechtekatalog

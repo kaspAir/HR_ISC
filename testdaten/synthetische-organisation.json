@@ -285,6 +285,192 @@
           "inherit": true
         }
       ]
+    },
+    {
+      "username": "fragebogen.kern",
+      "displayName": "Fragebogenverantwortung Kern A (synthetisch)",
+      "assignments": [
+        {
+          "role": "QNR_CORE",
+          "unit": null,
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "fragebogen.kern2",
+      "displayName": "Fragebogenverantwortung Kern B (synthetisch)",
+      "assignments": [
+        {
+          "role": "QNR_CORE",
+          "unit": null,
+          "inherit": false
+        }
+      ]
     }
-  ]
+  ],
+  "questionnaire": {
+    "note": "Synthetische Beispielfragen für Entwicklung und Test (O-06). Kein fachlicher Kernfragenkatalog.",
+    "categories": [
+      {
+        "owner": null,
+        "key": "ZUSAMMENARBEIT",
+        "labelDe": "Zusammenarbeit",
+        "labelFr": "Collaboration",
+        "sortOrder": 10
+      },
+      {
+        "owner": null,
+        "key": "ARBEITSBELASTUNG",
+        "labelDe": "Arbeitsbelastung",
+        "labelFr": "Charge de travail",
+        "sortOrder": 20
+      },
+      {
+        "owner": null,
+        "key": "ENTWICKLUNG",
+        "labelDe": "Lernen und Entwicklung",
+        "sortOrder": 30
+      },
+      {
+        "owner": "B-ENT",
+        "key": "ENT_TECHNIK",
+        "labelDe": "Technik (Bereich Entwicklung)",
+        "sortOrder": 40
+      },
+      {
+        "owner": "VS-ZV",
+        "key": "ZV_ABLAEUFE",
+        "labelDe": "Abläufe im Value Stream",
+        "sortOrder": 50
+      },
+      {
+        "owner": "T-ATLAS",
+        "key": "ATLAS_TEAM",
+        "labelDe": "Teamspezifisch Atlas",
+        "sortOrder": 60
+      }
+    ],
+    "questions": [
+      {
+        "owner": null,
+        "key": "BSP.KERN.ZUS.01",
+        "category": "ZUSAMMENARBEIT",
+        "textDe": "Ich kann in meinem Team Fehler offen ansprechen. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": null,
+        "key": "BSP.KERN.ZUS.02",
+        "category": "ZUSAMMENARBEIT",
+        "textDe": "Wir unterstützen uns gegenseitig, wenn es eng wird. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": null,
+        "key": "BSP.KERN.BEL.01",
+        "category": "ARBEITSBELASTUNG",
+        "textDe": "Meine Arbeitsmenge ist in der verfügbaren Zeit gut zu bewältigen. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": null,
+        "key": "BSP.KERN.BEL.02",
+        "category": "ARBEITSBELASTUNG",
+        "textDe": "Ich fühle mich nach der Arbeit häufig erschöpft. (Beispielfrage)",
+        "polarity": "NEGATIVE"
+      },
+      {
+        "owner": null,
+        "key": "BSP.KERN.ENT.01",
+        "category": "ENTWICKLUNG",
+        "textDe": "Ich habe genügend Möglichkeiten, Neues zu lernen. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": "B-ENT",
+        "key": "BSP.BENT.01",
+        "category": "ENT_TECHNIK",
+        "textDe": "Die technischen Werkzeuge unterstützen meine Arbeit gut. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": "VS-ZV",
+        "key": "BSP.VSZV.01",
+        "category": "ZV_ABLAEUFE",
+        "textDe": "Die Übergaben zwischen den Teams im Value Stream funktionieren gut. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": "VS-ZV",
+        "key": "BSP.VSZV.02",
+        "category": "ZV_ABLAEUFE",
+        "textDe": "Die Planung im Value Stream ist für mich nachvollziehbar. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      },
+      {
+        "owner": "T-ATLAS",
+        "key": "BSP.ATLAS.01",
+        "category": "ATLAS_TEAM",
+        "textDe": "Unsere Retrospektiven führen zu spürbaren Verbesserungen. (Beispielfrage)",
+        "polarity": "POSITIVE"
+      }
+    ],
+    "questionnaires": [
+      {
+        "owner": null,
+        "name": "Kernfragebogen (synthetisch)",
+        "items": [
+          {
+            "question": "BSP.KERN.ZUS.01"
+          },
+          {
+            "question": "BSP.KERN.ZUS.02"
+          },
+          {
+            "question": "BSP.KERN.BEL.01"
+          },
+          {
+            "question": "BSP.KERN.BEL.02"
+          },
+          {
+            "question": "BSP.KERN.ENT.01"
+          }
+        ]
+      },
+      {
+        "owner": "B-ENT",
+        "name": "Zusatzfragebogen Bereich Entwicklung (synthetisch)",
+        "items": [
+          {
+            "question": "BSP.BENT.01",
+            "binding": true
+          }
+        ]
+      },
+      {
+        "owner": "VS-ZV",
+        "name": "Zusatzfragebogen VS Zahlungsverkehr (synthetisch)",
+        "items": [
+          {
+            "question": "BSP.VSZV.01",
+            "binding": true
+          },
+          {
+            "question": "BSP.VSZV.02",
+            "binding": false
+          }
+        ]
+      },
+      {
+        "owner": "T-ATLAS",
+        "name": "Zusatzfragebogen Team Atlas (synthetisch)",
+        "items": [
+          {
+            "question": "BSP.ATLAS.01"
+          }
+        ]
+      }
+    ]
+  }
 }

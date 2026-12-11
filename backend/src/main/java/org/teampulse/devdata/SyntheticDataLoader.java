@@ -14,6 +14,9 @@ import org.teampulse.common.TenantContext;
 import org.teampulse.iam.GrantEvaluator;
 import org.teampulse.iam.IamRepository;
 import org.teampulse.org.OrgRepository;
+import org.teampulse.questionnaire.QnrModel;
+import org.teampulse.questionnaire.QuestionnaireRepository;
+import org.teampulse.questionnaire.QuestionnaireService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
@@ -49,8 +52,25 @@ public class SyntheticDataLoader implements ApplicationRunner {
     public record SeedUser(String username, String displayName, List<SeedAssignment> assignments) {
     }
 
+    public record SeedCategory(String owner, String key, String labelDe, String labelFr, Integer sortOrder) {
+    }
+
+    public record SeedQuestion(String owner, String key, String category, String textDe, String polarity) {
+    }
+
+    public record SeedItem(String question, Boolean binding) {
+    }
+
+    public record SeedQuestionnaire(String owner, String name, List<SeedItem> items) {
+    }
+
+    /** Synthetische Beispielfragen (O-06) – Daten, nicht Programmcode. */
+    public record SeedQnr(String note, List<SeedCategory> categories, List<SeedQuestion> questions,
+                          List<SeedQuestionnaire> questionnaires) {
+    }
+
     public record SeedFile(String description, LocalDate validFrom, List<SeedType> types, List<SeedUnit> units,
-                           List<SeedUser> users) {
+                           List<SeedUser> users, SeedQnr questionnaire) {
     }
 
     private final TeamPulseProperties props;
@@ -60,9 +80,12 @@ public class SyntheticDataLoader implements ApplicationRunner {
     private final AuditService audit;
     private final ObjectMapper mapper;
     private final Clock clock;
+    private final QuestionnaireRepository qnr;
 
     public SyntheticDataLoader(TeamPulseProperties props, TenantContext tenant, OrgRepository org, IamRepository iam,
-                               AuditService audit, ObjectMapper mapper, Clock clock) {
+                               AuditService audit, ObjectMapper mapper, Clock clock,
+                               QuestionnaireRepository qnr) {
+        this.qnr = qnr;
         this.props = props;
         this.tenant = tenant;
         this.org = org;
@@ -140,8 +163,65 @@ public class SyntheticDataLoader implements ApplicationRunner {
                 throw new IllegalStateException("Testdatensatz verletzt SoD für " + su.username() + ": " + violations);
             }
         }
+        int questions = seed.questionnaire() == null ? 0 : loadQuestionnaire(seed.questionnaire(), units);
         audit.record(t, actor, "SYNTHETIC_DATA_LOADED", "tenant", t,
-                Map.of("units", units.size(), "users", seed.users().size(), "types", types.size()));
-        LOG.info("Synthetische Daten geladen: {} Einheiten, {} Benutzer.", units.size(), seed.users().size());
+                Map.of("units", units.size(), "users", seed.users().size(), "types", types.size(), "questions", questions));
+        LOG.info("Synthetische Daten geladen: {} Einheiten, {} Benutzer, {} Beispielfragen.", units.size(),
+                seed.users().size(), questions);
+    }
+
+    private int loadQuestionnaire(SeedQnr s, Map<String, UUID> units) {
+        UUID t = tenant.tenantId();
+        java.util.function.Function<String, UUID> owner = ref -> {
+            if (ref == null) return null;
+            UUID u = units.get(ref);
+            if (u == null) throw new IllegalStateException("Unbekannte Einheit im Testdatensatz: " + ref);
+            return u;
+        };
+        Map<String, UUID> categories = new HashMap<>();
+        for (var c : s.categories()) {
+            UUID id = UUID.randomUUID();
+            qnr.insertCategory(t, new QnrModel.Category(id, owner.apply(c.owner()), c.key(),
+                    new QnrModel.Labels(c.labelDe(), c.labelFr(), null, null),
+                    c.sortOrder() == null ? 0 : c.sortOrder(), QnrModel.Status.ACTIVE), null);
+            categories.put(c.key(), id);
+        }
+        Map<String, QnrModel.QuestionVersion> versions = new HashMap<>();
+        for (var q : s.questions()) {
+            var question = new QnrModel.Question(UUID.randomUUID(), q.key(), owner.apply(q.owner()),
+                    QnrModel.Status.ACTIVE, null);
+            qnr.insertQuestion(t, question, null);
+            var content = new QnrModel.QuestionContent(
+                    new QnrModel.Labels(q.textDe(), null, null, null),
+                    new QnrModel.Labels(null, null, null, null), categories.get(q.category()),
+                    QnrModel.Polarity.valueOf(q.polarity()), true);
+            var v = new QnrModel.QuestionVersion(UUID.randomUUID(), question.id(), 1,
+                    QnrModel.VersionStatus.PUBLISHED, content,
+                    QnrModel.SCALE_AGREEMENT_1_5,
+                    QuestionnaireService.hash(content), null, null,
+                    java.time.Instant.now(clock), null);
+            qnr.insertVersion(t, v);
+            versions.put(q.key(), v);
+        }
+        for (var qn : s.questionnaires()) {
+            UUID o = owner.apply(qn.owner());
+            var questionnaire = new QnrModel.Questionnaire(UUID.randomUUID(), o,
+                    o == null ? "CORE" : "SUPPLEMENT", qn.name(), QnrModel.Status.ACTIVE);
+            qnr.insertQuestionnaire(t, questionnaire, null);
+            UUID vid = UUID.randomUUID();
+            // Positionen zuerst als Entwurf einfügen, danach veröffentlichen (Trigger schützt veröffentlichte Versionen)
+            qnr.insertQuestionnaireVersion(t, new QnrModel.QuestionnaireVersion(vid,
+                    questionnaire.id(), 1, QnrModel.VersionStatus.DRAFT, null, null, null, null, null));
+            List<QnrModel.Item> items = new ArrayList<>();
+            int pos = 0;
+            for (var it : qn.items()) {
+                var v = versions.get(it.question());
+                items.add(new QnrModel.Item(v.id(), v.questionId(), pos++,
+                        Boolean.TRUE.equals(it.binding())));
+            }
+            qnr.replaceItems(t, vid, items);
+            qnr.publishQuestionnaireVersion(t, vid, "synthetisch-" + vid, null);
+        }
+        return versions.size();
     }
 }

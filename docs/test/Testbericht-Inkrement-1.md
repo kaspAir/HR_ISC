@@ -114,3 +114,19 @@ Ausgeführt auf `fix/inkrement-1-review`: **137 Testfälle, alle bestanden.**
 - Mutationsnachweis: Ohne Invarianten-Sperre scheitern die Paralleltests.
 
 Details und Liste der angepassten Tests: [abschliessender Nachbesserungsbericht](../Nachbesserung-Inkrement-1-abschliessend.md) §3.
+
+## 6. Fortsetzung: Inkrement 2.1 (Fragebogenmanagement, 2026-12-11)
+
+Branch `feature/inkrement-2.1-fragebogen`: **155 Testfälle, alle bestanden.**
+
+| Suite | Anzahl |
+|---|---|
+| Backend Unit + Architektur | 38 |
+| Backend Integration | 99 |
+| Frontend | 7 |
+| End-to-End | 11 |
+
+- Berechtigungsmatrix: 760 Prüfungen ohne Abweichung.
+- Endpunktabdeckung: 50 Endpunkte ohne Befund.
+
+Details: [Inkrementbericht 2.1](../Inkrement-2.1-Bericht.md) §3.

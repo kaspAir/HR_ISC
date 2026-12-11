@@ -204,3 +204,90 @@ test('E-30a: Benutzeradministration verwaltet Konten, vergibt aber keine Rollen'
   const roleStatus = await apiAs(page, 'GET', '/api/iam/roles');
   expect(roleStatus).toBe(403);
 });
+
+// ---------------------------------------------------------------- Inkrement 2.1 – Fragebogen
+
+async function selectOptionContaining(page: Page, selectLabel: string, text: string) {
+  const select = page.getByLabel(selectLabel);
+  const value = await select.locator('option', { hasText: text }).first().getAttribute('value');
+  await select.selectOption(value ?? '');
+}
+
+test('2.1: Kernfrage neu versionieren und Vergleichbarkeit beantragen (Selbstgenehmigung abgelehnt)', async ({ page }) => {
+  await login(page, 'fragebogen.kern');
+  await page.getByRole('link', { name: 'Fragebogen' }).click();
+  await expect(page.getByText('BSP.KERN.ZUS.01')).toBeVisible();
+  await shot(page, '16-fragebogen-kernfragen');
+  await page.getByRole('button', { name: /gegenseitig/ }).click();
+  await page.getByRole('button', { name: 'Neue Version' }).click();
+  await expect(page.getByText(/Entwurf Version 2/)).toBeVisible();
+  await page.getByLabel('Fragetext Deutsch').fill('Wir unterstützen uns gegenseitig, wenn es zeitlich eng wird. (Beispielfrage)');
+  await page.getByRole('button', { name: 'Entwurf speichern' }).click();
+  await expect(page.getByText('Entwurf gespeichert.')).toBeVisible();
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByText(/Version veröffentlicht/)).toBeVisible();
+  await expect(page.locator('.timeline li')).toHaveCount(2);
+  await shot(page, '17-fragebogen-versionen');
+
+  // Kernfragebogen: neue Version mit der neuen Frageversion veröffentlichen
+  await page.getByRole('tab', { name: 'Fragebogen' }).click();
+  await page.getByRole('button', { name: 'Neue Version' }).click();
+  await expect(page.getByText(/Neue Version als Entwurf angelegt/)).toBeVisible();
+  await page.getByRole('button', { name: 'Auf neueste Version' }).click();
+  await page.getByRole('button', { name: 'Entwurf speichern' }).click();
+  await expect(page.getByText('Entwurf gespeichert.')).toBeVisible();
+  await shot(page, '17b-kernfragebogen-entwurf');
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByText(/Fragebogen veröffentlicht/)).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Vergleichbarkeit' }).click();
+  await page.getByRole('button', { name: '+ Antrag' }).click();
+  await page.getByLabel('Fachliche Begründung').fill('Nur sprachliche Präzisierung, Bedeutung unverändert.');
+  await page.getByRole('button', { name: 'Beantragen' }).click();
+  await expect(page.getByText(/Antrag erfasst/)).toBeVisible();
+  await page.getByRole('button', { name: 'Genehmigen' }).first().click();
+  await expect(page.locator('.notice-error')).toContainText('Vier-Augen-Prinzip');
+  await shot(page, '18-vergleichbarkeit-vier-augen');
+});
+
+test('2.1: Zweite Person genehmigt die Vergleichbarkeit', async ({ page }) => {
+  await login(page, 'fragebogen.kern2');
+  await page.getByRole('link', { name: 'Fragebogen' }).click();
+  await page.getByRole('tab', { name: 'Vergleichbarkeit' }).click();
+  await expect(page.getByText('beantragt', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Genehmigen' }).first().click();
+  await expect(page.getByText('Vergleichbarkeit genehmigt.')).toBeVisible();
+  await expect(page.getByText('genehmigt', { exact: true })).toBeVisible();
+});
+
+test('2.1: Führung sieht vererbten effektiven Fragebogen eines Teams', async ({ page }) => {
+  await login(page, 'fuehrung.zahlungsverkehr');
+  await page.getByRole('link', { name: 'Fragebogen' }).click();
+  await page.getByRole('tab', { name: 'Vorschau' }).click();
+  await selectOptionContaining(page, 'Einheit für Vorschau', 'Team Atlas');
+  await expect(page.locator('.preview li')).toHaveCount(8);
+  await expect(page.getByText(/vererbt von Bereich Entwicklung/)).toBeVisible();
+  await expect(page.getByText(/vererbt von VS Zahlungsverkehr/)).toBeVisible();
+  await expect(page.getByText('eigene Zusatzfrage')).toBeVisible();
+  // Nicht verbindliche VS-Frage erscheint nicht beim Team
+  await expect(page.getByText(/Planung im Value Stream/)).toHaveCount(0);
+  await expect(page.getByText('vergleichbar erklärt')).toBeVisible();
+  await shot(page, '19-fragebogen-vorschau-team');
+  // Kernfragen sind für die Führung nur lesbar
+  await page.getByRole('tab', { name: 'Fragen' }).click();
+  await selectOptionContaining(page, 'Bereich wählen', 'Kern');
+  await expect(page.getByText('nur lesend')).toBeVisible();
+  await expect(page.getByRole('button', { name: '+ Frage' })).toHaveCount(0);
+  // Direkter API-Aufruf: Kernfrage anlegen verweigert
+  expect(await apiAs(page, 'POST', '/api/qnr/questions', { owner: 'core', key: 'E2E.X', content: { text: { de: 'x' } } })).toBe(403);
+});
+
+test('2.1: Zusatzfragebogen des eigenen Value Streams', async ({ page }) => {
+  await login(page, 'fuehrung.zahlungsverkehr');
+  await page.getByRole('link', { name: 'Fragebogen' }).click();
+  await selectOptionContaining(page, 'Bereich wählen', 'VS Zahlungsverkehr');
+  await page.getByRole('tab', { name: 'Fragebogen' }).click();
+  await expect(page.getByText('Zusatzfragebogen VS Zahlungsverkehr (synthetisch)')).toBeVisible();
+  await expect(page.getByText('verbindlich', { exact: true }).first()).toBeVisible();
+  await shot(page, '20-zusatzfragebogen');
+});

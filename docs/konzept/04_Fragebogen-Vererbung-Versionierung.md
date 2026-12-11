@@ -76,3 +76,13 @@ Jede Frage trägt in jeder Ansicht ein Herkunftsmerkmal:
 > voll zu), ergänzt um «Nicht beurteilbar»; jede Frage darf unbeantwortet bleiben.
 > Negativ formulierte Fragen werden mit `polarity = negativ` gekennzeichnet und in Kategoriewerten
 > umgepolt (`x' = min + max − x`). Die Skala ist pro Frageversion fixiert.
+
+## 7. Umsetzung (Inkrement 2.1)
+
+Umgesetzt gemäss [ADR-0010](../adr/0010-fragebogenmodell-und-versionierung.md). Präzisierungen gegenüber diesem Konzept:
+
+- Ein Zusatzfragebogen enthält nur Fragen der eigenen Einheit; vererbte Fragen kommen ausschliesslich über die
+  Verbindlichkeit der übergeordneten Zusatzfragebogen hinzu.
+- Positionen verweisen auf konkrete Frageversionen; neue Frageversionen werden erst mit einer neuen Fragebogenversion übernommen.
+- Die Vergleichbarkeitserklärung (E-11) gilt für Kern- und Zusatzfragen; berechtigt ist, wer die Frage bearbeiten darf.
+- Die Längenbegrenzung (25 Fragen) ist in 2.1 ein Hinweis in der Vorschau; blockierend wird sie bei der Kampagnenveröffentlichung (2.2).
