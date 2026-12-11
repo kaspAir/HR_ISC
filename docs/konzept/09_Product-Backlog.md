@@ -1,0 +1,150 @@
+# 09 – Aktualisiertes Product Backlog
+
+Priorität: **M** = Muss (MVP), **S** = Soll (Stufe 2), **K** = Kann (Stufe 3).
+Akzeptanzkriterien: siehe [Dokument 11](11_Akzeptanzkriterien.md) (Verweis AK-xx).
+Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
+
+## EP-01 Fundament und Betrieb (ARC)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-101 | Als Betrieb will ich die Anwendung mit `docker compose up` (App, PostgreSQL, Keycloak, Reverse Proxy) starten, damit sie vollständig selbst gehostet läuft. | M | AK-ARC-1 |
+| US-102 | Als Entwicklungsteam wollen wir eine Jenkins-Pipeline (Build, Tests, Qualitäts- und Sicherheitsscans, Image, Deploy Test, manuelles Gate Produktion). | M | AK-ARC-2 |
+| US-103 | Als Betrieb will ich Datenbankmigrationen versioniert und automatisch ausführen (Flyway). | M | AK-ARC-3 |
+| US-104 | Als Betrieb will ich dokumentierte Backup-/Restore-Skripte mit Restore-Test. | M | AK-ARC-4 |
+| US-105 | Als Betrieb will ich Health-, Readiness- und Metrik-Endpunkte (Prometheus-Format). | M | AK-NFR-6 |
+| US-106 | Als Organisation will ich Mandanteinstellungen (Sprachen, k, Texte, Logos) konfigurieren. | M | AK-ARC-5 |
+| US-107 | Als Betrieb will ich eine Helm-Chart-Variante. | S | – |
+
+## EP-02 Organisationsstruktur (ORG)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-201 | OE-Typen mit mehrsprachigen Bezeichnungen konfigurieren. | M | AK-ORG-1 |
+| US-202 | OE anlegen, umbenennen, unter beliebige OE hängen (beliebige Tiefe). | M | AK-ORG-2 |
+| US-203 | OE mit Stichtag und Grund verschieben; Historie bleibt abrufbar. | M | AK-ORG-3 |
+| US-204 | OE archivieren (keine neuen Kampagnen, Historie bleibt). | M | AK-ORG-4 |
+| US-205 | Struktur zu einem Stichtag anzeigen. | M | AK-ORG-5 |
+| US-206 | Teamgrössen-Band je OE pflegen (ohne Personendaten). | M | AK-ORG-6 |
+| US-207 | Lineage (Split/Merge/Rename) erfassen. | S | AK-ORG-7 |
+| US-208 | Struktur per CSV importieren/abgleichen. | S | – |
+| US-209 | Parallele Hierarchien (Sichten). | K | – |
+
+## EP-03 Identität und Berechtigungen (IAM)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-301 | Anmeldung über OIDC (Keycloak), MFA für privilegierte Rollen. | M | AK-IAM-1 |
+| US-302 | Rollen als Bündel von Katalogrechten konfigurieren. | M | AK-IAM-2 |
+| US-303 | Rollen mit OE-Scope, Vererbung und Gültigkeit zuweisen; mehrere je Benutzer. | M | AK-IAM-3 |
+| US-304 | Serverseitige Prüfung jedes Zugriffs (Default-Deny). | M | AK-IAM-4 |
+| US-305 | SoD-Regeln 1–3 erzwingen. | M | AK-IAM-5 |
+| US-306 | Hash-verkettetes Audit-Protokoll für Berechtigungs- und Konfigurationsänderungen, Ergebniszugriffe, Exporte. | M | AK-IAM-6 |
+| US-307 | Vier-Augen-Prinzip für Ergebnisrollen (SoD-4). | S | – |
+| US-308 | IdP-Gruppen auf Rollenzuweisungen abbilden. | S | – |
+
+## EP-04 Fragebogen (FB)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-401 | Kernfragen mit stabiler ID, Kategorie, Skala, Polarität anlegen; Versionen erzeugen. | M | AK-FB-1 |
+| US-402 | Kernfragebogen-Version veröffentlichen (danach unveränderlich). | M | AK-FB-2 |
+| US-403 | Zusatzfragebogen je OE pflegen, je Frage «verbindlich für Untereinheiten». | M | AK-FB-3 |
+| US-404 | Teamzusatzfragen pflegen. | M | AK-FB-3 |
+| US-405 | Effektiven Fragebogen einer Befragungseinheit in der Vorschau sehen. | M | AK-FB-4 |
+| US-406 | Versionen-Diff anzeigen. | S | – |
+| US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). | S | AK-FB-5 |
+
+## EP-05 Kampagnen und Teilnahme (UM)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-501 | Berichtsperioden verwalten. | M | AK-UM-1 |
+| US-502 | Kampagne mit Geltungsbereich (Teams, OE mit Nachkommen) im Assistenten anlegen. | M | AK-UM-2 |
+| US-503 | Veröffentlichung friert Schnappschuss, Fragebogen, k und Regelversion ein. | M | AK-UM-3 |
+| US-504 | Datenschutz-Vorprüfung (Kleinstteams, Tokenzahl, Personenmerkmale). | M | AK-UM-4 |
+| US-505 | Tokens je Befragungseinheit erzeugen (PDF, CSV), nur Hash speichern. | M | AK-UM-5 |
+| US-506 | Teilnahmeseite mit Transparenzinformationen und Token im URL-Fragment. | M | AK-UM-6 |
+| US-507 | Abgabe in einer Transaktion: Zähler erhöhen, Token verbrauchen, nichts weiter speichern. | M | AK-UM-7 |
+| US-508 | Laufende Kampagne: nur Schwellenindikator anzeigen. | M | AK-DS-8 |
+| US-509 | Kampagne schliessen → Standardfreigabe auslösen. | M | AK-DS-3 |
+| US-510 | Zusammengelegte Befragungseinheit im Assistenten bilden. | S | – |
+| US-511 | Erinnerungen und Serienmail-Versand über Drittstelle. | S | – |
+
+## EP-06 Offenlegungsdienst (DS) – Kern des Datenschutzes
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-601 | Offenlegungsdienst als einziger Lesezugang zu Zählern (DB-Rechte + Architekturtest). | M | AK-DS-1 |
+| US-602 | Algorithmus A (Standardfreigabe mit sekundärer Sperrung). | M | AK-DS-3 |
+| US-603 | Globales, append-only Freigaberegister. | M | AK-DS-4 |
+| US-604 | Algorithmus B für zusätzliche Gruppen. | M | AK-DS-5 |
+| US-605 | Zusatzregeln Z-1…Z-10. | M | AK-DS-6 |
+| US-606 | Angreifer-Simulator als Test-Suite. | M | AK-DS-7 |
+| US-607 | Nächtlicher Invariantenjob mit Alarm. | M | AK-DS-9 |
+| US-608 | Öffentliche, versionierte Regelbeschreibung. | M | AK-UM-6 |
+
+## EP-07 Auswertung (REP)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-701 | Teamauswertung (Fragen, Kategorien, n, Rücklauf, Herkunft). | M | AK-REP-1 |
+| US-702 | Hierarchische Aggregation mit exakter Arithmetik. | M | AK-REP-2 |
+| US-703 | Umschalter gewichtet / gleichgewichtet (inkl. Einschränkung G\*). | M | AK-REP-3 |
+| US-704 | Heatmap direkte Untereinheiten (Kernkategorien, Strukturreihenfolge). | M | AK-REP-4 |
+| US-705 | Zeitreihe strukturtreu mit Kennzeichnung geänderter Zusammensetzung. | M | AK-REP-5 |
+| US-706 | Export CSV/XLSX über den Offenlegungsdienst. | M | AK-REP-6 |
+| US-707 | Freie Auswertungsgruppen beantragen/genehmigen/auswerten. | S | AK-REP-7 |
+| US-708 | Umgeschlüsselte Sicht auf heutige Struktur. | S | AK-REP-8 |
+| US-709 | PDF-Bericht. | S | – |
+| US-710 | Verschachtelte Gleichgewichtung. | K | – |
+
+## EP-08 Massnahmen (MA)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-801 | Massnahme je OE erfassen, optional Kampagne/Kategorie. | M | AK-MA-1 |
+| US-802 | Status-Workflow mit Historie. | M | AK-MA-2 |
+| US-803 | Statusübersicht für übergeordnete Führung. | M | AK-MA-3 |
+| US-804 | Team-Link für Mitarbeitende (E-10). | S | – |
+
+## EP-09 Dokumentation und Übergabe (ARC-05, ARC-07)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-901 | Installations-, Konfigurations-, Betriebs-, Backup/Restore- und Migrationshandbuch. | M | AK-ARC-4 |
+| US-902 | Architekturdokumentation (arc42) und ADRs. | M | AK-ARC-6 |
+| US-903 | Datenschutz-Dokumentation für Teilnehmende und Datenschutzstellen. | M | AK-UM-6 |
+| US-904 | Übergabepaket (Lizenzen der Abhängigkeiten, SBOM, Build-Anleitung). | M | AK-ARC-6 |
+
+## EP-10 Barrierefreiheit und Sprachen (NFR)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-1001 | WCAG 2.1 AA für Teilnahme- und Auswertungsseiten. | M | AK-NFR-4 |
+| US-1002 | Texte externalisiert, DE vollständig. | M | AK-NFR-5 |
+| US-1003 | FR/IT/EN vollständig. | S | – |
+
+## EP-11 Sicherheit (NFR)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-1101 | OWASP ASVS Level 2 Selbstprüfung. | M | AK-NFR-3 |
+| US-1102 | Rate-Limits Teilnahme und Gruppenprüfung, CSRF, CSP. | M | AK-NFR-3 |
+| US-1103 | Externer Penetrationstest vor Produktivsetzung. | M | AK-NFR-3 |
+
+## EP-12 Mandantenfähigkeit (ARC-02)
+
+| ID | Story | Prio | AK |
+|---|---|---|---|
+| US-1201 | `tenant_id` in allen Tabellen und Abfragen (Architekturtest). | M | AK-ARC-7 |
+| US-1202 | Row-Level-Security je Mandant. | K | – |
+| US-1203 | Mandantenverwaltung. | K | – |
+
+## Technische Spikes vor Sprint 1 (Vorschlag)
+
+| ID | Spike | Ziel |
+|---|---|---|
+| SP-1 | Prototyp Algorithmus A/B + Angreifer-Simulator (ohne UI) | Risiko «Kernmechanismus» früh abbauen, Unterdrückungsraten mit realistischen Strukturen messen |
+| SP-2 | Keycloak-Integration + Scope-Prüfung | IAM-07 früh verifizieren |
+| SP-3 | Jenkins-Agent, Registry, Zielumgebung klären | Deploymentweg freilegen (O-01) |
