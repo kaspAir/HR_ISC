@@ -35,12 +35,17 @@ public class OrgService {
     private final AuthorizationService authz;
     private final AuditService audit;
     private final TenantContext tenant;
+    private final org.teampulse.common.InvariantLockRepository invariantLock;
+    private final org.teampulse.iam.SodGuard sod;
 
-    public OrgService(OrgRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant) {
+    public OrgService(OrgRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant,
+                      org.teampulse.common.InvariantLockRepository invariantLock, org.teampulse.iam.SodGuard sod) {
         this.repo = repo;
         this.authz = authz;
         this.audit = audit;
         this.tenant = tenant;
+        this.invariantLock = invariantLock;
+        this.sod = sod;
     }
 
     private UUID t() {
@@ -128,12 +133,13 @@ public class OrgService {
 
     @Transactional
     public OrgRepository.VersionRow create(UnitInput in) {
+        lockInvariants();
         // Wurzeleinheiten nur mit mandantenweitem Recht, sonst Recht auf der übergeordneten Einheit.
         authz.require(Permission.ORG_EDIT, in.parentId());
         LocalDate d = effective(in.effectiveDate());
         validateContent(in.typeId(), in.name(), in.sizeBand());
         requireExisting(in.parentId());
-        repo.lockTenantStructure(t());
+        var sodBefore = sod.allViolations(authz.today());
         UUID hierarchy = repo.defaultHierarchy(t());
         UUID id = UUID.randomUUID();
         repo.insertUnit(t(), id, hierarchy);
@@ -142,12 +148,14 @@ public class OrgService {
                 trim(in.reason()), authz.currentUser().id(), null);
         repo.insertVersion(t(), v);
         validateStructureFrom(d);
+        assertNoNewSod(sodBefore);
         audit.record(t(), actor(), "ORG_UNIT_CREATED", "org_unit", id, versionDetails(v));
         return repo.openVersion(t(), id).orElseThrow();
     }
 
     @Transactional
     public OrgRepository.VersionRow update(UUID unitId, UnitInput in) {
+        lockInvariants();
         authz.require(Permission.ORG_EDIT, unitId);
         validateContent(in.typeId(), in.name(), in.sizeBand());
         return change(unitId, in.effectiveDate(), "UPDATE", in.reason(), cur -> new OrgRepository.VersionRow(
@@ -158,6 +166,7 @@ public class OrgService {
 
     @Transactional
     public OrgRepository.VersionRow move(UUID unitId, UUID newParentId, LocalDate effectiveDate, String reason) {
+        lockInvariants();
         // Verschieben betrifft den ganzen Teilbaum ⇒ Recht auf allen Nachfahren nötig (B-003)
         authz.requireSubtree(Permission.ORG_EDIT, unitId);
         authz.require(Permission.ORG_EDIT, newParentId); // null = Wurzel ⇒ mandantenweites Recht nötig
@@ -173,6 +182,7 @@ public class OrgService {
 
     @Transactional
     public OrgRepository.VersionRow archive(UUID unitId, LocalDate effectiveDate, String reason) {
+        lockInvariants();
         authz.require(Permission.ORG_EDIT, unitId);
         return change(unitId, effectiveDate, "ARCHIVE", reason, cur -> new OrgRepository.VersionRow(
                 cur.versionId(), cur.orgUnitId(), cur.hierarchyId(), cur.validFrom(), null, cur.parentId(),
@@ -188,7 +198,7 @@ public class OrgService {
     private OrgRepository.VersionRow change(UUID unitId, LocalDate effectiveDate, String kind, String reason,
                                             UnaryOperator<OrgRepository.VersionRow> mutator) {
         LocalDate d = effective(effectiveDate);
-        repo.lockTenantStructure(t());
+        var sodBefore = sod.allViolations(authz.today());
         var cur = repo.openVersion(t(), unitId).orElseThrow(() -> DomainException.notFound("Organisationseinheit"));
         if (!cur.active()) {
             throw DomainException.conflict("UNIT_ARCHIVED", "Archivierte Einheiten können nicht mehr geändert werden.");
@@ -215,10 +225,26 @@ public class OrgService {
             repo.insertVersion(t(), written);
         }
         validateStructureFrom(d);
+        assertNoNewSod(sodBefore);
         audit.record(t(), actor(), "ORG_UNIT_" + kind, "org_unit", unitId,
                 map("effectiveDate", d.toString(), "before", versionDetails(cur), "after", versionDetails(written)));
         authz.invalidate();
         return repo.openVersion(t(), unitId).orElseThrow();
+    }
+
+    /** N-1: Sperre zuerst; danach lesen alle Prüfungen den Zustand nach der Sperre. */
+    private void lockInvariants() {
+        invariantLock.acquire(t());
+        authz.invalidate();
+    }
+
+    /**
+     * E-30b / N-3: Strukturänderungen, die heute oder an einem bereits geplanten künftigen Stichtag eine unzulässige
+     * Berechtigungskombination erzeugen, werden abgelehnt – mit auf den eigenen Bereich beschränkten Angaben.
+     */
+    private void assertNoNewSod(java.util.Map<String, org.teampulse.iam.SodGuard.TimedViolation> before) {
+        sod.assertNoNewViolations(before, authz.today(), authz, "SOD_STRUCTURE",
+                "Die Strukturänderung würde unzulässige Berechtigungskombinationen erzeugen.");
     }
 
     /** Prüft die Struktur an jedem Änderungsstichtag ab d (Zyklen, fehlende/archivierte Eltern). */

@@ -21,13 +21,18 @@ Folgerungen:
 - Neue Konten erhalten `created_by`. Ohne Zuweisung verwaltet sie nur die erfassende Person bzw. die mandantenweite Verwaltung.
 - Der Widerruf einer vererbten Zuweisung verlangt dieselbe Abdeckung wie ihre Vergabe, also `IAM_ASSIGN` auf dem ganzen Teilbaum.
 
-**PO-Entscheid E-30 (Zwischenreview), Umsetzung ausstehend (N-6, N-7):**
+**PO-Entscheide E-30 und E-30a (umgesetzt, N-6, N-7):** Neues Katalogrecht `IAM_USER_ADMIN` und Rollenvorlage
+«Benutzeradministration» (`USER_ADMIN`); die globale Kontoverwaltung ist von der Rollenvergabe (`IAM_ASSIGN`) getrennt.
+Mandantenweites `IAM_ASSIGN` sieht alle Konten und darf Anzeigenamen ändern, aber weder deaktivieren noch E-Mail oder
+Identität ändern. Die Bootstrap-Administration erhält zusätzlich `USER_ADMIN`.
 - Die **Deaktivierung/Reaktivierung** eines Kontos und die Änderung **bindungsrelevanter Felder** (E-Mail, `issuer`/`sub`) sind
-  nur mit mandantenweiter Benutzeradministration möglich. Bereichsadministrationen verwalten Rollen in ihrem Bereich und
-  dürfen den Anzeigenamen vollständig verwalteter Konten ändern. Ob dafür ein eigenes Recht `IAM_USER_ADMIN` eingeführt wird,
-  ist offen (E-30a).
-- Für die exakte Suche gilt: keine Wildcards oder Teilsuchen, Antwort nur `id`, `username`, `displayName`, Protokollierung
-  jeder Suche (`USER_LOOKUP`), Begrenzung der Abfragehäufigkeit spätestens vor produktiver Nutzung.
+  nur mit mandantenweitem `IAM_USER_ADMIN` möglich. Bereichsadministrationen verwalten Rollen in ihrem Bereich und
+  dürfen den Anzeigenamen vollständig verwalteter Konten ändern. Eine bestehende Bindung ist unveränderlich
+  (`409 BINDING_LOCKED`; Änderung nur über US-313).
+- Exakte Suche: Eingaben ausserhalb des Benutzernamenformats werden abgelehnt (400, damit keine Wildcards/Teilsuchen);
+  SQL-Gleichheit; Antwort nur `id`, `username`, `displayName`; jede Suche wird als `USER_LOOKUP` mit handelnder Person,
+  gefundenem Konto (ID) und `found` protokolliert – ohne Suchbegriff; Begrenzung 30 Suchen je Person und Stunde
+  (`TP_LOOKUP_LIMIT_PER_HOUR`), danach 429.
 
 **Restinformation:** Die exakte Suche und die Meldung «Benutzername bereits vergeben» verraten, ob ein Benutzername existiert. Das ist akzeptiert, weil Benutzernamen administrativer Konten keine Teilnehmenden betreffen. Mit Rate-Limit (Inkrement 5) wird es weiter begrenzt.
 
@@ -48,7 +53,7 @@ Folgerungen:
 
 **Verbleibende Voraussetzung (organisatorisch):** Der Benutzername im IdP darf nur der berechtigten Person zugeordnet und nicht frei wählbar sein. Im Realm sind Selbstregistrierung und Änderung des Benutzernamens deaktiviert. Bei einem zentralen IdP mit veränderlichen oder wiederverwendbaren Benutzernamen ist für die Vorab-Erfassung eine unveränderliche Kennung zu verwenden oder die E-Mail-Bindung verpflichtend zu machen (Konfigurationsentscheid vor der Anbindung).
 
-## 2a. PO-Entscheid E-28 (Zwischenreview) – Auswirkungen, Umsetzung ausstehend
+## 2a. PO-Entscheid E-28 (Zwischenreview) – umgesetzt (N-5)
 
 | Modus (`teampulse.security.binding-mode`) | Erstbindung | Zulässig |
 |---|---|---|
@@ -56,7 +61,10 @@ Folgerungen:
 | `VERIFIED_EMAIL` | vorab erfasste E-Mail (Pflicht) = verifizierte E-Mail im Token eines vertrauenswürdigen Ausstellers | überall |
 | `USERNAME_DEV` | Benutzername (heutiges Verfahren) | nur bei `teampulse.environment=development`; sonst verweigert die Anwendung den Start (fail closed) |
 
-Atomare Bindung, Frist und Statusprüfung gelten in allen Modi. `issuer`, `sub` und E-Mail sind bindungsrelevant und nur
+Umgesetzt in `BindingPolicy` (Startprüfung, fail closed; zusätzlich: synthetische Testdaten nur in `development`; eine
+konfigurierte Bootstrap-Administration muss im gewählten Modus bindbar sein) und `UserResolver`. Die lokale Compose-Umgebung
+setzt ausdrücklich `TP_ENVIRONMENT=development` und `TP_BINDING_MODE=USERNAME_DEV`; ohne Konfiguration gilt
+`production`/`SUBJECT`. Atomare Bindung, Frist und Statusprüfung gelten in allen Modi. `issuer`, `sub` und E-Mail sind bindungsrelevant und nur
 mandantenweit änderbar (E-30). Neu im Backlog sind US-313 (kontrollierte Wiederherstellung bzw. Änderung einer Bindung,
 Vier-Augen-Prinzip) und US-314 (Bindungsmodi). Beurteilung: `docs/Beurteilung-Zwischenreview-Inkrement-1.md`.
 

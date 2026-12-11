@@ -75,6 +75,23 @@ public class IamRepository {
                 .param("exp", linkExpiresAt == null ? null : java.sql.Timestamp.from(linkExpiresAt)).update();
     }
 
+    /** Konto mit vorab zugeordneter Identität (Bindungsmodus SUBJECT, E-28). */
+    public void insertUserWithIdentity(UUID tenant, UUID id, String username, String displayName, String email,
+                                       UUID createdBy, Instant linkExpiresAt, String issuer, String subject) {
+        insertUser(tenant, id, username, displayName, email, createdBy, linkExpiresAt);
+        if (issuer != null && subject != null) {
+            assignIdentity(tenant, id, issuer, subject);
+        }
+    }
+
+    /** Ordnet einem NOCH NICHT gebundenen Konto (issuer, sub) zu; bestehende Bindungen bleiben unveränderlich (US-313). */
+    public int assignIdentity(UUID tenant, UUID id, String issuer, String subject) {
+        return jdbc.sql("""
+                update user_account set issuer = :i, subject = :s, linked_at = null
+                where tenant_id = :t and id = :id and subject is null
+                """).param("i", issuer).param("s", subject).param("t", tenant).param("id", id).update();
+    }
+
     /** Erneuert die Bindungsfrist eines noch nicht gebundenen Kontos (B-002). */
     public void renewLinkDeadline(UUID tenant, UUID id, Instant linkExpiresAt) {
         jdbc.sql("update user_account set link_expires_at = :exp where tenant_id = :t and id = :id and subject is null")

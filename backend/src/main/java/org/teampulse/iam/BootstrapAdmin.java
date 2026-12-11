@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Legt beim ersten Start die erste Organisationsadministration an (Henne-Ei-Problem der Rechtevergabe).
- * Wirkt nur, solange niemand die Rolle ORG_ADMIN besitzt. Der Benutzer meldet sich danach über den
+ * Wirkt nur für Bootstrap-Rollen (ORG_ADMIN, AUDITOR, USER_ADMIN), die niemand besitzt. Der Benutzer meldet sich danach über den
  * IdP an; die Bindung an (issuer, sub) erfolgt beim ersten Login.
  */
 @Component
@@ -51,25 +51,31 @@ public class BootstrapAdmin implements ApplicationRunner {
             return;
         }
         UUID t = tenant.tenantId();
-        var orgAdmin = repo.findRoleByKey(t, "ORG_ADMIN").orElse(null);
-        if (orgAdmin == null) {
-            LOG.warn("Rollenvorlage ORG_ADMIN fehlt – Bootstrap übersprungen.");
-            return;
+        // Bootstrap-Rollen, die niemand (mehr) hält. Benutzeradministration ist seit E-30a eine eigene Rolle.
+        var assignments = repo.listAssignments(t);
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (String roleKey : new String[]{"ORG_ADMIN", "AUDITOR", "USER_ADMIN"}) {
+            var role = repo.findRoleByKey(t, roleKey).orElse(null);
+            if (role != null && assignments.stream().noneMatch(a -> a.roleId().equals(role.id()) && a.revokedAt() == null)) {
+                missing.add(roleKey);
+            }
         }
-        boolean exists = repo.listAssignments(t).stream()
-                .anyMatch(a -> a.roleId().equals(orgAdmin.id()) && a.revokedAt() == null);
-        if (exists) {
+        if (missing.isEmpty()) {
             return;
         }
         String username = b.adminUsername().trim().toLowerCase();
         var user = repo.findUserByUsername(t, username).orElse(null);
         if (user == null) {
-            repo.insertUser(t, UUID.randomUUID(), username,
-                    b.adminDisplayName() == null ? username : b.adminDisplayName(), null);
+            // Identität gemäss Bindungsmodus vorab zuordnen (E-28; Vollständigkeit prüft BindingPolicy beim Start).
+            repo.insertUserWithIdentity(t, UUID.randomUUID(), username,
+                    b.adminDisplayName() == null ? username : b.adminDisplayName(),
+                    b.adminEmail() == null || b.adminEmail().isBlank() ? null : b.adminEmail().trim(), null, null,
+                    b.adminIssuer() == null || b.adminIssuer().isBlank() ? null : b.adminIssuer().trim(),
+                    b.adminSubject() == null || b.adminSubject().isBlank() ? null : b.adminSubject().trim());
             user = repo.findUserByUsername(t, username).orElseThrow();
         }
         LocalDate today = LocalDate.now(clock);
-        for (String roleKey : new String[]{"ORG_ADMIN", "AUDITOR"}) {
+        for (String roleKey : missing) {
             var role = repo.findRoleByKey(t, roleKey).orElseThrow();
             UUID id = UUID.randomUUID();
             repo.insertAssignment(t, new IamRepository.AssignmentRow(id, user.id(), role.id(), null, false, today,

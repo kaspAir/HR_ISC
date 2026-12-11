@@ -91,6 +91,7 @@ class ArchitectureTest {
     void bereichsunabhaengigePruefungenNurAnFreigegebenenStellen() {
         java.util.Set<String> allowed = java.util.Set.of(
                 "OrgService.listTypes",          // Typen = Mandantenkonfiguration
+                "IamService.requireAssignOrUserAdmin", // Einstieg Kontoverwaltung; danach Prüfung je Konto/Feld (E-30)
                 "OrgService.structureAt",        // Ergebnis wird per coveredUnits gefiltert
                 "IamController.permissions",     // statischer Rechtekatalog
                 "IamService.listRoles",          // Rollen = Mandantenkonfiguration

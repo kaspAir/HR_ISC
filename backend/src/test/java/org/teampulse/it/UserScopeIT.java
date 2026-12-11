@@ -95,9 +95,12 @@ class UserScopeIT extends AbstractIT {
         assertThat(iam.findUser(tenant.tenantId(), userB).orElseThrow().displayName()).doesNotContain("Geändert");
         // Unbekanntes Konto: keine Existenzauskunft für eingeschränkte Personen
         assertThat(putAs(adminA, "/api/iam/users/" + UUID.randomUUID(), update("ACTIVE")).status()).isEqualTo(403);
-        // Eigener Bereich: erlaubt
-        assertThat(putAs(adminA, "/api/iam/users/" + userA, update("DISABLED")).status()).isEqualTo(200);
-        // Mandantenweit: erlaubt
+        // Angepasst an E-30 (Zwischenreview): Auch im eigenen Bereich keine Deaktivierung durch die
+        // Bereichsadministration – nur der Anzeigename vollständig verwalteter Konten ist änderbar.
+        assertThat(putAs(adminA, "/api/iam/users/" + userA, update("DISABLED")).status()).isEqualTo(403);
+        assertThat(putAs(adminA, "/api/iam/users/" + userA, Map.of("displayName", "Neu A")).status()).isEqualTo(200);
+        assertThat(putAs(adminA, "/api/iam/users/" + userShared, Map.of("displayName", "Neu AB")).status()).isEqualTo(403);
+        // Mandantenweite Benutzeradministration: erlaubt
         assertThat(putAs(tenantAdmin, "/api/iam/users/" + userShared, update("ACTIVE")).status()).isEqualTo(200);
     }
 
@@ -116,8 +119,10 @@ class UserScopeIT extends AbstractIT {
     void bereichsbezogeneZuweisungAnFremdesKontoUeberExakteSuche() throws Exception {
         String nameB = iam.findUser(tenant.tenantId(), userB).orElseThrow().username();
         JsonNode found = body(getAs(adminA, "/api/iam/users/lookup?username=" + nameB).andReturnStatus(200));
-        assertThat(found.get("manageable").asBoolean()).isFalse();
-        assertThat(found.get("email").isNull()).isTrue();
+        // Angepasst an N-7: Minimalantwort ohne Status, Bindungsstand und E-Mail
+        java.util.Set<String> fields = new java.util.TreeSet<>();
+        found.propertyNames().forEach(fields::add);
+        assertThat(fields).containsExactly("displayName", "id", "username");
         assertThat(getAs(adminA, "/api/iam/users/lookup?username=" + unique("gibtsnicht")).status()).isEqualTo(404);
         // Zuweisung im eigenen Bereich A an das Konto aus B ist zulässig (Matrixorganisation)
         Map<String, Object> a = new HashMap<>();

@@ -161,3 +161,46 @@ test('B-001: Bereichsadministration sieht und verwaltet nur Konten ihres Bereich
   await expect(page.getByText(/ausserhalb Ihres Bereichs/)).toBeVisible();
   await shot(page, '14-bereichsadmin-fremdes-konto');
 });
+
+async function apiAs(page: Page, method: string, path: string, body?: unknown): Promise<number> {
+  return page.evaluate(
+    async ({ method, path, body }) => {
+      const raw = sessionStorage.getItem(Object.keys(sessionStorage).find((k) => k.startsWith('oidc.user')) ?? '');
+      const token = raw ? JSON.parse(raw).access_token : '';
+      const r = await fetch(path, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return r.status;
+    },
+    { method, path, body },
+  );
+}
+
+test('E-30: Bereichsadministration kann Konten weder deaktivieren noch E-Mail ändern (direkter API-Aufruf)', async ({ page }) => {
+  await login(page, 'orgadmin.entwicklung');
+  const lookup = await page.evaluate(async () => {
+    const raw = sessionStorage.getItem(Object.keys(sessionStorage).find((k) => k.startsWith('oidc.user')) ?? '');
+    const token = raw ? JSON.parse(raw).access_token : '';
+    const r = await fetch('/api/iam/users/lookup?username=teamleitung.atlas', { headers: { Authorization: `Bearer ${token}` } });
+    return { status: r.status, body: await r.json() };
+  });
+  expect(lookup.status).toBe(200);
+  expect(Object.keys(lookup.body).sort()).toEqual(['displayName', 'id', 'username']);
+  expect(await apiAs(page, 'PUT', `/api/iam/users/${lookup.body.id}`, { status: 'DISABLED' })).toBe(403);
+  expect(await apiAs(page, 'PUT', `/api/iam/users/${lookup.body.id}`, { email: 'x@teampulse.invalid' })).toBe(403);
+  expect(await apiAs(page, 'GET', '/api/iam/users/lookup?username=team%25')).toBe(400);
+});
+
+test('E-30a: Benutzeradministration verwaltet Konten, vergibt aber keine Rollen', async ({ page }) => {
+  await login(page, 'benutzerverwaltung');
+  await expect(page.getByRole('link', { name: 'Rollen' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Benutzer & Berechtigungen' }).click();
+  await page.getByRole('button', { name: /Token-Verteilung Betrieb/ }).click();
+  await expect(page.getByRole('button', { name: 'Deaktivieren' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '+ Rolle zuweisen' })).toHaveCount(0);
+  await shot(page, '15-benutzeradministration');
+  const roleStatus = await apiAs(page, 'GET', '/api/iam/roles');
+  expect(roleStatus).toBe(403);
+});

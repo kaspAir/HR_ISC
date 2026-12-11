@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { api, type Assignment, type Me, type OrgUnit, type Role, type SodEntry, type User } from '../api';
-import { buildTree, flatten, formatDate, hasTenantWide, scopeLabel, todayIso } from '../model';
+import { api, type Assignment, type LookupResult, type Me, type OrgUnit, type Role, type SodEntry, type User } from '../api';
+import { buildTree, flatten, formatDate, hasAnywhere, hasTenantWide, scopeLabel, todayIso } from '../model';
 import { Badge, Dialog, Empty, Field, Notice, Panel, useLoad, useSubmit } from '../ui';
 
 export function UsersPage({ me }: { me: Me }) {
   const users = useLoad(() => api.get<User[]>('/api/iam/users'), []);
-  const roles = useLoad(() => api.get<Role[]>('/api/iam/roles'), []);
+  const canAssign = hasAnywhere(me, 'IAM_ASSIGN');
+  const roles = useLoad(() => (canAssign ? api.get<Role[]>('/api/iam/roles') : Promise.resolve([] as Role[])), [canAssign]);
   const units = useLoad(() => api.get<OrgUnit[]>('/api/org/units'), []);
   const tenantAdmin = hasTenantWide(me, 'IAM_ASSIGN');
   const sod = useLoad(() => (tenantAdmin ? api.get<SodEntry[]>('/api/iam/sod-report') : Promise.resolve([])), [tenantAdmin]);
@@ -19,7 +20,8 @@ export function UsersPage({ me }: { me: Me }) {
   const user = all.find((u) => u.id === selected) ?? null;
   const [lookup, setLookup] = useState('');
   const search = useSubmit(async () => {
-    const u = await api.get<User>(`/api/iam/users/lookup?username=${encodeURIComponent(lookup.trim().toLowerCase())}`);
+    const r = await api.get<LookupResult>(`/api/iam/users/lookup?username=${encodeURIComponent(lookup.trim().toLowerCase())}`);
+    const u: User = { ...r, email: null };
     setFound((f) => [...f.filter((x) => x.id !== u.id), u]);
     setSelected(u.id);
     setLookup('');
@@ -81,6 +83,7 @@ export function UsersPage({ me }: { me: Me }) {
       </div>
       {creating && (
         <CreateUserDialog
+          userAdmin={hasTenantWide(me, 'IAM_USER_ADMIN')}
           onClose={() => setCreating(false)}
           onDone={(u) => {
             setCreating(false);
@@ -94,13 +97,18 @@ export function UsersPage({ me }: { me: Me }) {
 }
 
 function UserDetail({ user, me, roles, units, onChanged }: { user: User; me: Me; roles: Role[]; units: OrgUnit[]; onChanged: () => void }) {
-  const assignments = useLoad(() => api.get<Assignment[]>(`/api/iam/assignments?userId=${user.id}`), [user.id]);
+  const canAssign = hasAnywhere(me, 'IAM_ASSIGN');
+  const assignments = useLoad(
+    () => (canAssign ? api.get<Assignment[]>(`/api/iam/assignments?userId=${user.id}`) : Promise.resolve([] as Assignment[])),
+    [user.id, canAssign],
+  );
   const [adding, setAdding] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const toggleStatus = useSubmit(async () => {
-    await api.put(`/api/iam/users/${user.id}`, { displayName: user.displayName, email: user.email, status: user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' });
+    await api.put(`/api/iam/users/${user.id}`, { status: user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' });
     onChanged();
   });
+  const [assigningIdentity, setAssigningIdentity] = useState(false);
   const revoke = async (a: Assignment) => {
     setMsg(null);
     try {
@@ -121,10 +129,19 @@ function UserDetail({ user, me, roles, units, onChanged }: { user: User; me: Me;
       <Panel
         title={user.displayName}
         actions={
-          !isMe && user.manageable && (
-            <button className={`btn ${user.status === 'ACTIVE' ? 'btn-danger' : ''}`} onClick={() => toggleStatus.submit()} disabled={toggleStatus.busy}>
-              {user.status === 'ACTIVE' ? 'Deaktivieren' : 'Aktivieren'}
-            </button>
+          user.administrable && (
+            <>
+              {!user.linked && (
+                <button className="btn" onClick={() => setAssigningIdentity(true)}>
+                  Identität zuordnen
+                </button>
+              )}
+              {!isMe && (
+                <button className={`btn ${user.status === 'ACTIVE' ? 'btn-danger' : ''}`} onClick={() => toggleStatus.submit()} disabled={toggleStatus.busy}>
+                  {user.status === 'ACTIVE' ? 'Deaktivieren' : 'Aktivieren'}
+                </button>
+              )}
+            </>
           )
         }
       >
@@ -132,17 +149,39 @@ function UserDetail({ user, me, roles, units, onChanged }: { user: User; me: Me;
           <dt>Benutzername</dt>
           <dd><code>{user.username}</code></dd>
           <dt>Status</dt>
-          <dd>{user.status === 'ACTIVE' ? <Badge tone="ok">aktiv</Badge> : <Badge tone="muted">deaktiviert</Badge>}</dd>
+          <dd>{user.status === undefined ? '–' : user.status === 'ACTIVE' ? <Badge tone="ok">aktiv</Badge> : <Badge tone="muted">deaktiviert</Badge>}</dd>
           <dt>Identität</dt>
-          <dd>{user.linked ? 'mit Identity Provider verknüpft' : 'wird beim ersten Login verknüpft'}</dd>
+          <dd>{user.linked === undefined ? '–' : user.linked ? 'zugeordnet' : 'noch nicht zugeordnet'}</dd>
+          {user.administrable && (
+            <>
+              <dt>E-Mail</dt>
+              <dd>{user.email ?? '–'}</dd>
+            </>
+          )}
         </dl>
-        {!user.manageable && <p className="hint">Dieses Konto hat auch Zuweisungen ausserhalb Ihres Bereichs und wird dort bzw. mandantenweit verwaltet. Sie können Rollen nur in Ihrem Bereich zuweisen.</p>}
+        {!user.administrable && (
+          <p className="hint">
+            {user.manageable === false || user.manageable === undefined
+              ? 'Dieses Konto hat auch Zuweisungen ausserhalb Ihres Bereichs. Sie können Rollen nur in Ihrem Bereich zuweisen.'
+              : 'Deaktivierung, E-Mail und Identitätszuordnung sind der mandantenweiten Benutzeradministration vorbehalten.'}
+          </p>
+        )}
         {toggleStatus.error && <Notice kind="error">{toggleStatus.error}</Notice>}
       </Panel>
+      {assigningIdentity && (
+        <IdentityDialog
+          user={user}
+          onClose={() => setAssigningIdentity(false)}
+          onDone={() => {
+            setAssigningIdentity(false);
+            onChanged();
+          }}
+        />
+      )}
       <Panel
         title="Rollenzuweisungen"
         actions={
-          !isMe && (
+          !isMe && canAssign && (
             <button className="btn btn-primary" onClick={() => setAdding(true)} disabled={user.status !== 'ACTIVE'}>
               + Rolle zuweisen
             </button>
@@ -293,12 +332,41 @@ function AssignDialog({ user, roles, units, me, onClose, onDone }: { user: User;
   );
 }
 
-function CreateUserDialog({ onClose, onDone }: { onClose: () => void; onDone: (u: User) => void }) {
+function IdentityDialog({ user, onClose, onDone }: { user: User; onClose: () => void; onDone: () => void }) {
+  const [issuer, setIssuer] = useState('');
+  const [subject, setSubject] = useState('');
+  const { busy, error, submit } = useSubmit(async () => {
+    await api.put(`/api/iam/users/${user.id}`, { issuer, subject });
+    onDone();
+  });
+  return (
+    <Dialog title={`Identität zuordnen: ${user.displayName}`} onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        <Notice>Die Identität (Aussteller und Subjekt des Identity Providers) wird vorab und unveränderlich zugeordnet. Eine spätere Änderung ist nur über das kontrollierte Verfahren möglich (US-313).</Notice>
+        <Field label="Aussteller (issuer)">
+          <input value={issuer} onChange={(e) => setIssuer(e.target.value)} required />
+        </Field>
+        <Field label="Subjekt (sub)">
+          <input value={subject} onChange={(e) => setSubject(e.target.value)} required />
+        </Field>
+        {error && <Notice kind="error">{error}</Notice>}
+        <div className="form-actions">
+          <button type="button" className="btn" onClick={onClose}>Abbrechen</button>
+          <button className="btn btn-primary" disabled={busy}>Zuordnen</button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function CreateUserDialog({ onClose, onDone, userAdmin }: { onClose: () => void; onDone: (u: User) => void; userAdmin: boolean }) {
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
+  const [issuer, setIssuer] = useState('');
+  const [subject, setSubject] = useState('');
   const { busy, error, submit } = useSubmit(async () => {
-    const u = await api.post<User>('/api/iam/users', { username, displayName, email: email || null });
+    const u = await api.post<User>('/api/iam/users', userAdmin ? { username, displayName, email: email || null, issuer: issuer || null, subject: subject || null } : { username, displayName });
     onDone(u);
   });
   return (
@@ -313,9 +381,23 @@ function CreateUserDialog({ onClose, onDone }: { onClose: () => void; onDone: (u
         <Field label="Anzeigename">
           <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} required maxLength={200} />
         </Field>
-        <Field label="E-Mail (optional)">
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
-        </Field>
+        {userAdmin ? (
+          <>
+            <Field label="E-Mail (optional, bindungsrelevant)">
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} />
+            </Field>
+            <div className="row">
+              <Field label="Aussteller / issuer (optional)">
+                <input value={issuer} onChange={(e) => setIssuer(e.target.value)} />
+              </Field>
+              <Field label="Subjekt / sub (optional)">
+                <input value={subject} onChange={(e) => setSubject(e.target.value)} />
+              </Field>
+            </div>
+          </>
+        ) : (
+          <Notice>E-Mail und Identitätszuordnung ergänzt die mandantenweite Benutzeradministration.</Notice>
+        )}
         {error && <Notice kind="error">{error}</Notice>}
         <div className="form-actions">
           <button type="button" className="btn" onClick={onClose}>

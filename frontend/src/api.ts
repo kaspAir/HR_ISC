@@ -94,10 +94,20 @@ export interface User {
   username: string;
   displayName: string;
   email: string | null;
-  status: 'ACTIVE' | 'DISABLED';
-  linked: boolean;
-  /** Darf die angemeldete Person dieses Konto ändern/deaktivieren? (serverseitig bestimmt) */
-  manageable: boolean;
+  /** Fehlt bei Treffern der exakten Suche (Minimalantwort, N-7). */
+  status?: 'ACTIVE' | 'DISABLED';
+  linked?: boolean;
+  /** Anzeigename änderbar (serverseitig bestimmt) */
+  manageable?: boolean;
+  /** Globale Kontoverwaltung: Status, E-Mail, Identität (nur mandantenweites IAM_USER_ADMIN, E-30a) */
+  administrable?: boolean;
+  issuer?: string | null;
+}
+
+export interface LookupResult {
+  id: string;
+  username: string;
+  displayName: string;
 }
 
 export interface Role {

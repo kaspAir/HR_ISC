@@ -59,10 +59,49 @@ public final class GrantEvaluator {
     }
 
     /**
-     * Prüft SoD-1, SoD-2 und (falls aktiv) SoD-5 über alle nicht abgelaufenen Zuweisungen eines Benutzers.
+     * Stichtage, an denen sich die Gültigkeit von Zuweisungen oder die Struktur ändern kann, im Intervall [from, to)
+     * (to = null: unbefristet). Zwischen zwei aufeinanderfolgenden Stichtagen ist der Zustand konstant; es genügt
+     * deshalb, an diesen Stichtagen zu prüfen (N-2, N-3).
+     */
+    public static java.util.SortedSet<java.time.LocalDate> relevantDates(java.time.LocalDate from, java.time.LocalDate to,
+                                                                         Collection<Grant> grants,
+                                                                         Collection<java.time.LocalDate> structureChanges) {
+        java.util.SortedSet<java.time.LocalDate> dates = new java.util.TreeSet<>();
+        dates.add(from);
+        java.util.function.Consumer<java.time.LocalDate> add = d -> {
+            if (d != null && d.isAfter(from) && (to == null || d.isBefore(to))) dates.add(d);
+        };
+        structureChanges.forEach(add);
+        for (Grant g : grants) {
+            add.accept(g.validFrom());
+            add.accept(g.validTo());
+        }
+        return dates;
+    }
+
+    /**
+     * N-2: Erster Stichtag in [from, to), an dem keine EIGENE gültige Zuweisung das Recht p für die Einheit
+     * (bei Vererbung inkl. Teilbaum) abdeckt – oder null, wenn lückenlos abgedeckt. Lücken werden nicht überbrückt,
+     * da jeder Stichtag einzeln eine gültige Zuweisung verlangt.
+     */
+    public static java.time.LocalDate firstUncoveredDate(Collection<Grant> grants, Permission p, UUID unit,
+                                                         boolean subtree, java.util.SortedSet<java.time.LocalDate> dates,
+                                                         java.util.function.Function<java.time.LocalDate, StructureSnapshot> snapshots) {
+        for (java.time.LocalDate d : dates) {
+            StructureSnapshot s = snapshots.apply(d);
+            boolean ok = grants.stream().anyMatch(g -> g.validOn(d) && g.permissions().contains(p)
+                    && (subtree && unit != null ? coversSubtree(g, unit, s) : covers(g, unit, s)));
+            if (!ok) return d;
+        }
+        return null;
+    }
+
+    /**
+     * Prüft SoD-1, SoD-2 und (falls aktiv) SoD-5 für die am Stichtag des Schnappschusses gültigen Zuweisungen.
+     * Für Prüfungen über künftige Stichtage siehe {@link #relevantDates} (N-3).
      */
     public static List<SodViolation> sodViolations(Collection<Grant> grants, StructureSnapshot s, boolean sod5Active) {
-        List<Grant> relevant = grants.stream().filter(g -> !g.expiredOn(s.date())).toList();
+        List<Grant> relevant = grants.stream().filter(g -> g.validOn(s.date())).toList();
         List<SodViolation> v = new ArrayList<>();
         boolean sys = relevant.stream().anyMatch(g -> g.permissions().contains(Permission.SYS_OPERATE));
         boolean result = relevant.stream().anyMatch(g -> g.permissions().stream().anyMatch(Permission::isResultAccess));

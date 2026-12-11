@@ -31,8 +31,9 @@
 > **Nachtrag (Zwischenreview, PO-Entscheid E-28):** Die Erstbindung über den Benutzernamen (Ziff. 3) ist **nur
 > in der Entwicklungsumgebung** zulässig. Produktive administrative Konten werden vorab über (`issuer`, `sub`)
 > zugeordnet (bevorzugt) oder über eine vorab erfasste, vom vertrauenswürdigen IdP verifizierte E-Mail.
-> Atomare Bindung, Frist und Statusprüfung bleiben. Umsetzung ausstehend (N-5, US-314); ein kontrolliertes
-> Verfahren zur Wiederherstellung/Änderung der Bindung ist im Backlog (US-313). Details: ADR-0008 §2a.
+> Atomare Bindung, Frist und Statusprüfung bleiben. **Umgesetzt** (N-5, US-314); ein kontrolliertes
+> Verfahren zur Wiederherstellung/Änderung der Bindung ist im Backlog (US-313). Details: ADR-0008 §2a; Sperrkonzept
+> und Stichtagsprüfung: ADR-0009.
 
 ## Alternativen
 

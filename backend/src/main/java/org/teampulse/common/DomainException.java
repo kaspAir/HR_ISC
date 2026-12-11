@@ -6,11 +6,26 @@ public class DomainException extends RuntimeException {
 
     private final Kind kind;
     private final String code;
+    private final Object details;
 
     public DomainException(Kind kind, String code, String message) {
+        this(kind, code, message, null);
+    }
+
+    public DomainException(Kind kind, String code, String message, Object details) {
         super(message);
         this.kind = kind;
         this.code = code;
+        this.details = details;
+    }
+
+    /** Konflikt mit strukturierten, bereits berechtigungsgefilterten Angaben zur Bereinigung (E-30b). */
+    public static DomainException conflict(String code, String message, Object details) {
+        return new DomainException(Kind.CONFLICT, code, message, details);
+    }
+
+    public Object details() {
+        return details;
     }
 
     public static DomainException conflict(String code, String message) {

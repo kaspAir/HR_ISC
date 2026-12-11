@@ -2,84 +2,289 @@
   "description": "Synthetischer Testdatensatz TeamPulse (Inkrement 1). Fiktive Organisation, keine realen Personen oder Organisationen. Teamgrössen als Bänder zwischen 3 und 20 Personen inkl. Teams unter 5 Personen (O-04).",
   "validFrom": "2026-01-01",
   "types": [
-    { "key": "ORGANISATION", "labelDe": "Organisation", "labelFr": "Organisation", "labelIt": "Organizzazione", "labelEn": "Organisation", "maySurveyUnit": false, "sortOrder": 10 },
-    { "key": "BEREICH", "labelDe": "Bereich", "labelFr": "Domaine", "labelIt": "Settore", "labelEn": "Division", "maySurveyUnit": false, "sortOrder": 20 },
-    { "key": "VALUE_STREAM", "labelDe": "Value Stream", "labelFr": "Value Stream", "labelIt": "Value Stream", "labelEn": "Value Stream", "maySurveyUnit": false, "sortOrder": 30 },
-    { "key": "TEAM", "labelDe": "Team", "labelFr": "Équipe", "labelIt": "Team", "labelEn": "Team", "maySurveyUnit": true, "sortOrder": 40 }
+    {
+      "key": "ORGANISATION",
+      "labelDe": "Organisation",
+      "labelFr": "Organisation",
+      "labelIt": "Organizzazione",
+      "labelEn": "Organisation",
+      "maySurveyUnit": false,
+      "sortOrder": 10
+    },
+    {
+      "key": "BEREICH",
+      "labelDe": "Bereich",
+      "labelFr": "Domaine",
+      "labelIt": "Settore",
+      "labelEn": "Division",
+      "maySurveyUnit": false,
+      "sortOrder": 20
+    },
+    {
+      "key": "VALUE_STREAM",
+      "labelDe": "Value Stream",
+      "labelFr": "Value Stream",
+      "labelIt": "Value Stream",
+      "labelEn": "Value Stream",
+      "maySurveyUnit": false,
+      "sortOrder": 30
+    },
+    {
+      "key": "TEAM",
+      "labelDe": "Team",
+      "labelFr": "Équipe",
+      "labelIt": "Team",
+      "labelEn": "Team",
+      "maySurveyUnit": true,
+      "sortOrder": 40
+    }
   ],
   "units": [
     {
-      "ref": "ORG", "type": "ORGANISATION", "name": "Beispielorganisation (synthetisch)",
+      "ref": "ORG",
+      "type": "ORGANISATION",
+      "name": "Beispielorganisation (synthetisch)",
       "children": [
         {
-          "ref": "B-ENT", "type": "BEREICH", "name": "Bereich Entwicklung",
+          "ref": "B-ENT",
+          "type": "BEREICH",
+          "name": "Bereich Entwicklung",
           "children": [
             {
-              "ref": "VS-ZV", "type": "VALUE_STREAM", "name": "VS Zahlungsverkehr",
+              "ref": "VS-ZV",
+              "type": "VALUE_STREAM",
+              "name": "VS Zahlungsverkehr",
               "children": [
-                { "ref": "T-ATLAS", "type": "TEAM", "name": "Team Atlas", "sizeBand": "10-14" },
-                { "ref": "T-BOREAS", "type": "TEAM", "name": "Team Boreas", "sizeBand": "5-9" },
-                { "ref": "T-CIRRUS", "type": "TEAM", "name": "Team Cirrus", "sizeBand": "1-4" },
-                { "ref": "T-DELTA", "type": "TEAM", "name": "Team Delta", "sizeBand": "5-9" }
+                {
+                  "ref": "T-ATLAS",
+                  "type": "TEAM",
+                  "name": "Team Atlas",
+                  "sizeBand": "10-14"
+                },
+                {
+                  "ref": "T-BOREAS",
+                  "type": "TEAM",
+                  "name": "Team Boreas",
+                  "sizeBand": "5-9"
+                },
+                {
+                  "ref": "T-CIRRUS",
+                  "type": "TEAM",
+                  "name": "Team Cirrus",
+                  "sizeBand": "1-4"
+                },
+                {
+                  "ref": "T-DELTA",
+                  "type": "TEAM",
+                  "name": "Team Delta",
+                  "sizeBand": "5-9"
+                }
               ]
             },
             {
-              "ref": "VS-REG", "type": "VALUE_STREAM", "name": "VS Register",
+              "ref": "VS-REG",
+              "type": "VALUE_STREAM",
+              "name": "VS Register",
               "children": [
-                { "ref": "T-EOS", "type": "TEAM", "name": "Team Eos", "sizeBand": "15-19" },
-                { "ref": "T-FJORD", "type": "TEAM", "name": "Team Fjord", "sizeBand": "5-9" },
-                { "ref": "T-GAIA", "type": "TEAM", "name": "Team Gaia", "sizeBand": "1-4" }
+                {
+                  "ref": "T-EOS",
+                  "type": "TEAM",
+                  "name": "Team Eos",
+                  "sizeBand": "15-19"
+                },
+                {
+                  "ref": "T-FJORD",
+                  "type": "TEAM",
+                  "name": "Team Fjord",
+                  "sizeBand": "5-9"
+                },
+                {
+                  "ref": "T-GAIA",
+                  "type": "TEAM",
+                  "name": "Team Gaia",
+                  "sizeBand": "1-4"
+                }
               ]
             }
           ]
         },
         {
-          "ref": "B-BET", "type": "BEREICH", "name": "Bereich Betrieb",
+          "ref": "B-BET",
+          "type": "BEREICH",
+          "name": "Bereich Betrieb",
           "children": [
             {
-              "ref": "VS-INF", "type": "VALUE_STREAM", "name": "VS Infrastruktur",
+              "ref": "VS-INF",
+              "type": "VALUE_STREAM",
+              "name": "VS Infrastruktur",
               "children": [
-                { "ref": "T-HELIOS", "type": "TEAM", "name": "Team Helios", "sizeBand": "20+" },
-                { "ref": "T-IRIS", "type": "TEAM", "name": "Team Iris", "sizeBand": "10-14" },
-                { "ref": "T-JUNO", "type": "TEAM", "name": "Team Juno", "sizeBand": "5-9" }
+                {
+                  "ref": "T-HELIOS",
+                  "type": "TEAM",
+                  "name": "Team Helios",
+                  "sizeBand": "20+"
+                },
+                {
+                  "ref": "T-IRIS",
+                  "type": "TEAM",
+                  "name": "Team Iris",
+                  "sizeBand": "10-14"
+                },
+                {
+                  "ref": "T-JUNO",
+                  "type": "TEAM",
+                  "name": "Team Juno",
+                  "sizeBand": "5-9"
+                }
               ]
             },
             {
-              "ref": "VS-SUP", "type": "VALUE_STREAM", "name": "VS Anwenderunterstützung",
+              "ref": "VS-SUP",
+              "type": "VALUE_STREAM",
+              "name": "VS Anwenderunterstützung",
               "children": [
-                { "ref": "T-KAIROS", "type": "TEAM", "name": "Team Kairos", "sizeBand": "5-9" },
-                { "ref": "T-LYRA", "type": "TEAM", "name": "Team Lyra", "sizeBand": "1-4" }
+                {
+                  "ref": "T-KAIROS",
+                  "type": "TEAM",
+                  "name": "Team Kairos",
+                  "sizeBand": "5-9"
+                },
+                {
+                  "ref": "T-LYRA",
+                  "type": "TEAM",
+                  "name": "Team Lyra",
+                  "sizeBand": "1-4"
+                }
               ]
             }
           ]
         },
         {
-          "ref": "STAB", "type": "BEREICH", "name": "Stab",
+          "ref": "STAB",
+          "type": "BEREICH",
+          "name": "Stab",
           "children": [
-            { "ref": "T-MIRA", "type": "TEAM", "name": "Team Mira", "sizeBand": "5-9" }
+            {
+              "ref": "T-MIRA",
+              "type": "TEAM",
+              "name": "Team Mira",
+              "sizeBand": "5-9"
+            }
           ]
         }
       ]
     }
   ],
   "users": [
-    { "username": "technik", "displayName": "Technische Administration (synthetisch)",
-      "assignments": [ { "role": "TECH_ADMIN", "unit": null, "inherit": false } ] },
-    { "username": "datenschutz", "displayName": "Datenschutzverantwortung (synthetisch)",
-      "assignments": [ { "role": "PRIVACY", "unit": null, "inherit": false } ] },
-    { "username": "revision", "displayName": "Revision (synthetisch)",
-      "assignments": [ { "role": "AUDITOR", "unit": null, "inherit": false } ] },
-    { "username": "orgadmin.entwicklung", "displayName": "Organisationsadministration Entwicklung (synthetisch)",
-      "assignments": [ { "role": "ORG_ADMIN", "unit": "B-ENT", "inherit": true } ] },
-    { "username": "fuehrung.zahlungsverkehr", "displayName": "Führung VS Zahlungsverkehr (synthetisch)",
-      "assignments": [ { "role": "LEADER", "unit": "VS-ZV", "inherit": true } ] },
-    { "username": "fuehrung.entwicklung", "displayName": "Führung Bereich Entwicklung (synthetisch)",
-      "assignments": [ { "role": "LEADER", "unit": "B-ENT", "inherit": true } ] },
-    { "username": "teamleitung.atlas", "displayName": "Teamleitung Atlas (synthetisch)",
-      "assignments": [ { "role": "TEAM_LEAD", "unit": "T-ATLAS", "inherit": false } ] },
-    { "username": "tokenverteilung.betrieb", "displayName": "Token-Verteilung Betrieb (synthetisch)",
-      "assignments": [ { "role": "TOKEN_DISTRIBUTION", "unit": "B-BET", "inherit": true } ] },
-    { "username": "kampagnen", "displayName": "Kampagnenverantwortung (synthetisch)",
-      "assignments": [ { "role": "CAMPAIGN_MANAGER", "unit": "ORG", "inherit": true } ] }
+    {
+      "username": "technik",
+      "displayName": "Technische Administration (synthetisch)",
+      "assignments": [
+        {
+          "role": "TECH_ADMIN",
+          "unit": null,
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "datenschutz",
+      "displayName": "Datenschutzverantwortung (synthetisch)",
+      "assignments": [
+        {
+          "role": "PRIVACY",
+          "unit": null,
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "revision",
+      "displayName": "Revision (synthetisch)",
+      "assignments": [
+        {
+          "role": "AUDITOR",
+          "unit": null,
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "benutzerverwaltung",
+      "displayName": "Benutzeradministration (synthetisch)",
+      "assignments": [
+        {
+          "role": "USER_ADMIN",
+          "unit": null,
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "orgadmin.entwicklung",
+      "displayName": "Organisationsadministration Entwicklung (synthetisch)",
+      "assignments": [
+        {
+          "role": "ORG_ADMIN",
+          "unit": "B-ENT",
+          "inherit": true
+        }
+      ]
+    },
+    {
+      "username": "fuehrung.zahlungsverkehr",
+      "displayName": "Führung VS Zahlungsverkehr (synthetisch)",
+      "assignments": [
+        {
+          "role": "LEADER",
+          "unit": "VS-ZV",
+          "inherit": true
+        }
+      ]
+    },
+    {
+      "username": "fuehrung.entwicklung",
+      "displayName": "Führung Bereich Entwicklung (synthetisch)",
+      "assignments": [
+        {
+          "role": "LEADER",
+          "unit": "B-ENT",
+          "inherit": true
+        }
+      ]
+    },
+    {
+      "username": "teamleitung.atlas",
+      "displayName": "Teamleitung Atlas (synthetisch)",
+      "assignments": [
+        {
+          "role": "TEAM_LEAD",
+          "unit": "T-ATLAS",
+          "inherit": false
+        }
+      ]
+    },
+    {
+      "username": "tokenverteilung.betrieb",
+      "displayName": "Token-Verteilung Betrieb (synthetisch)",
+      "assignments": [
+        {
+          "role": "TOKEN_DISTRIBUTION",
+          "unit": "B-BET",
+          "inherit": true
+        }
+      ]
+    },
+    {
+      "username": "kampagnen",
+      "displayName": "Kampagnenverantwortung (synthetisch)",
+      "assignments": [
+        {
+          "role": "CAMPAIGN_MANAGER",
+          "unit": "ORG",
+          "inherit": true
+        }
+      ]
+    }
   ]
 }

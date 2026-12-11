@@ -22,12 +22,21 @@ public class ApiExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-    public record ApiError(String code, String message) {
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public record ApiError(String code, String message, Object details) {
+        public ApiError(String code, String message) {
+            this(code, message, null);
+        }
     }
 
     @ExceptionHandler(AccessDeniedProblem.class)
     ResponseEntity<ApiError> denied(AccessDeniedProblem e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiError("ACCESS_DENIED", "Zugriff verweigert"));
+    }
+
+    @ExceptionHandler(org.teampulse.common.TooManyRequestsProblem.class)
+    ResponseEntity<ApiError> tooMany(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new ApiError("TOO_MANY_REQUESTS", e.getMessage()));
     }
 
     @ExceptionHandler(DomainException.class)
@@ -37,7 +46,7 @@ public class ApiExceptionHandler {
             case INVALID -> HttpStatus.BAD_REQUEST;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
         };
-        return ResponseEntity.status(status).body(new ApiError(e.code(), e.getMessage()));
+        return ResponseEntity.status(status).body(new ApiError(e.code(), e.getMessage(), e.details()));
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,

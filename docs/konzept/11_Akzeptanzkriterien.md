@@ -31,6 +31,12 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-IAM-7 | Mit aktiver Mandanteinstellung wird die Zuweisung einer Rolle mit `TOKEN_ISSUE` abgelehnt, wenn derselbe Benutzer `RESULT_READ`/`RESULT_EXPORT` in einem überschneidenden Geltungsbereich hat – und umgekehrt. Nicht überschneidende Bereiche sind zulässig. | A |
 | AK-IAM-8 | Eine SoD-5-Ausnahme ist nur mit Begründung und Freigabe durch eine zweite berechtigte Person möglich und wird protokolliert. | A |
 | AK-IAM-9 | Ohne historische Zuweisung sieht eine Führungsperson Kampagnen nur für OE, für die sie heute verantwortlich ist; mit ausdrücklicher historischer Zuweisung zusätzlich die zugewiesenen Schnappschuss-Einheiten. | A |
+| AK-IAM-10 | Ohne Konfiguration gilt Bindungsmodus SUBJECT; `USERNAME_DEV` ausserhalb `development` verhindert den Start; im Modus SUBJECT melden sich nur vorab zugeordnete Identitäten an; im Modus VERIFIED_EMAIL nur mit erfasster, verifizierter, gleicher E-Mail eines vertrauenswürdigen Ausstellers; bestehende Bindungen sind unveränderlich. | A |
+| AK-IAM-11 | Deaktivierung, Reaktivierung, E-Mail- und Identitätsänderung nur mit mandantenweitem `IAM_USER_ADMIN`; `IAM_USER_ADMIN` allein erlaubt keine Rollenvergabe. | A |
+| AK-IAM-12 | Zwei gleichzeitige Änderungen (Zuweisungen, Rollendefinition, Struktur), die zusammen eine SoD-Regel verletzen würden, sind nie beide erfolgreich; Änderungen an Mandanteneinstellungen warten auf die Invarianten-Sperre. | A |
+| AK-IAM-13 | Eine Zuweisung kann die eigene Berechtigung (Recht, Bereich, Zeitraum inkl. geplanter Strukturänderungen) an keinem Tag überschreiten; Lücken werden nicht überbrückt. | A |
+| AK-IAM-14 | Rollen-, Struktur- und Zuweisungsänderungen, die heute oder an einem geplanten künftigen Stichtag eine SoD-Verletzung erzeugen, werden abgelehnt; die Ablehnung nennt nur Konten und Zuweisungen im eigenen Bereich. | A |
+| AK-IAM-15 | Benutzersuche nur exakt (Wildcards/Teilsuche → 400 bzw. 404), Antwort nur id/username/displayName, jede Suche protokolliert ohne Suchbegriff, ab 31 Suchen je Stunde 429. | A |
 | AK-IAM-6 | Jede Rollenänderung erzeugt genau einen Audit-Eintrag mit Vorher/Nachher; Manipulation eines Eintrags in der DB wird von der Kettenprüfung erkannt; das Protokoll enthält keine Einträge zu Token-Prüfungen oder Abgaben. | A |
 
 ### Fragebogen (FB)

@@ -37,23 +37,28 @@ public class IamController {
     public record PermissionDto(String key, String domain, String description) {
     }
 
-    /** E-Mail nur für Personen, die das Konto verwalten dürfen (B-001). */
+    /**
+     * E-Mail und Identitätsangaben nur für die mandantenweite Benutzeradministration (E-30).
+     * {@code manageable}: Anzeigename änderbar; {@code administrable}: Status, E-Mail, Identität änderbar.
+     */
     public record UserDto(UUID id, String username, String displayName, String email, String status, boolean linked,
-                          boolean manageable) {
+                          boolean manageable, boolean administrable, String issuer) {
         static UserDto of(IamService.UserView v) {
             var r = v.row();
-            return new UserDto(r.id(), r.username(), r.displayName(), v.manageable() ? r.email() : null, r.status(),
-                    r.subject() != null, v.manageable());
+            return new UserDto(r.id(), r.username(), r.displayName(), v.administrable() ? r.email() : null, r.status(),
+                    r.subject() != null, v.manageable(), v.administrable(), v.administrable() ? r.issuer() : null);
         }
     }
 
     public record CreateUserRequest(@NotBlank @Size(max = 63) String username,
                                     @NotBlank @Size(max = 200) String displayName,
-                                    @Size(max = 200) String email) {
+                                    @Size(max = 200) String email, @Size(max = 500) String issuer,
+                                    @Size(max = 255) String subject) {
     }
 
+    /** {@code null} = unverändert. */
     public record UpdateUserRequest(@Size(max = 200) String displayName, @Size(max = 200) String email,
-                                    @NotBlank String status) {
+                                    String status, @Size(max = 500) String issuer, @Size(max = 255) String subject) {
     }
 
     public record RoleDto(UUID id, String key, String name, String description, boolean template,
@@ -95,20 +100,21 @@ public class IamController {
         return iam.listUsers().stream().map(UserDto::of).toList();
     }
 
+    /** N-7: exakte Suche, Minimalantwort (id, username, displayName). */
     @GetMapping("/users/lookup")
-    public UserDto lookupUser(@RequestParam String username) {
-        return UserDto.of(iam.lookupUser(username));
+    public IamService.LookupResult lookupUser(@RequestParam String username) {
+        return iam.lookupUser(username).orElseThrow(() -> org.teampulse.common.DomainException.notFound("Benutzer"));
     }
 
     @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
     public UserDto createUser(@Valid @RequestBody CreateUserRequest r) {
-        return UserDto.of(iam.createUser(r.username(), r.displayName(), r.email()));
+        return UserDto.of(iam.createUser(r.username(), r.displayName(), r.email(), r.issuer(), r.subject()));
     }
 
     @PutMapping("/users/{id}")
     public UserDto updateUser(@PathVariable UUID id, @Valid @RequestBody UpdateUserRequest r) {
-        return UserDto.of(iam.updateUser(id, r.displayName(), r.email(), r.status()));
+        return UserDto.of(iam.updateUser(id, r.displayName(), r.email(), r.status(), r.issuer(), r.subject()));
     }
 
     @GetMapping("/roles")

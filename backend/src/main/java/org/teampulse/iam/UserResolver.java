@@ -18,7 +18,8 @@ import java.util.Map;
  * Ordnet ein (bereits auf Signatur, Aussteller und Zielgruppe geprüftes) OIDC-Token einem TeamPulse-Konto zu.
  *
  * <p>Konten werden nicht automatisch angelegt (E-28). Für die <b>Erstbindung</b> eines vorab erfassten Kontos
- * an (issuer, sub) gelten kumulativ (B-002):
+ * an (issuer, sub) gilt der Bindungsmodus (E-28: SUBJECT – keine Erstbindung, Identität vorab zugeordnet;
+ * VERIFIED_EMAIL – E-Mail Pflicht, Aussteller vertrauenswürdig; USERNAME_DEV – nur Entwicklung) und kumulativ (B-002):
  * <ol>
  *   <li>Das Konto ist noch nicht gebunden (eine Bindung ist danach unveränderlich).</li>
  *   <li>Das Konto ist aktiv – deaktivierte Konten werden nicht gebunden.</li>
@@ -37,12 +38,14 @@ public class UserResolver {
     private final TenantContext tenant;
     private final AuditService audit;
     private final Clock clock;
+    private final BindingPolicy policy;
 
-    public UserResolver(IamRepository repo, TenantContext tenant, AuditService audit, Clock clock) {
+    public UserResolver(IamRepository repo, TenantContext tenant, AuditService audit, Clock clock, BindingPolicy policy) {
         this.repo = repo;
         this.tenant = tenant;
         this.audit = audit;
         this.clock = clock;
+        this.policy = policy;
     }
 
     @Transactional
@@ -62,6 +65,10 @@ public class UserResolver {
 
     private IamRepository.UserRow bindFirstLogin(Jwt jwt, String issuer, String subject) {
         var t = tenant.tenantId();
+        // E-28: Im Modus SUBJECT gibt es keine Erstbindung – die Identität ist vorab zugeordnet (Suche oben).
+        if (policy.mode() == org.teampulse.common.TeamPulseProperties.BindingMode.SUBJECT) {
+            throw denied("Modus SUBJECT: keine vorab zugeordnete Identität", null);
+        }
         String username = jwt.getClaimAsString("preferred_username");
         if (username == null || subject == null) {
             throw denied("kein Benutzername/Subjekt im Token", null);
@@ -75,6 +82,14 @@ public class UserResolver {
         }
         if (row.linkExpiresAt() != null && !row.linkExpiresAt().isAfter(Instant.now(clock))) {
             throw denied("Bindungsfrist abgelaufen", row.username());
+        }
+        if (policy.mode() == org.teampulse.common.TeamPulseProperties.BindingMode.VERIFIED_EMAIL) {
+            if (row.email() == null) {
+                throw denied("Modus VERIFIED_EMAIL: keine vorab erfasste E-Mail", row.username());
+            }
+            if (!policy.isTrustedIssuer(issuer)) {
+                throw denied("Modus VERIFIED_EMAIL: Aussteller nicht vertrauenswürdig", row.username());
+            }
         }
         if (row.email() != null) {
             String email = jwt.getClaimAsString("email");
