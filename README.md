@@ -27,6 +27,8 @@ organisationsneutral, selbst hostbar, mit serverseitig erzwungenem Anonymitätss
 | 13 | [Architektur, Betrieb, Deployment (Jenkins)](docs/konzept/13_Architektur-Betrieb-Deployment.md) | ARC-01…07 |
 | 14 | [Register: Entscheidungen, Annahmen, Restrisiken](docs/konzept/14_Register-Entscheidungen-Annahmen-Risiken.md) | Querschnitt |
 | 15 | [Rückverfolgbarkeit Anforderungen → Konzept → Backlog → Test](docs/konzept/15_Rueckverfolgbarkeit.md) | Querschnitt |
+| 16 | [Vertiefte Offenlegungsanalyse (Review v0.1)](docs/konzept/16_Vertiefte-Offenlegungsanalyse.md) | Review Ziff. 4 |
+| 17 | [Inkrementplanung](docs/konzept/17_Inkrementplanung.md) | Review Ziff. 6 |
 
 ## Repository
 

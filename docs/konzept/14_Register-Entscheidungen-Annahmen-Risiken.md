@@ -1,78 +1,90 @@
-# 14 – Register: Offene Entscheidungen, Annahmen, Restrisiken
+# 14 – Register: Entscheidungen, Annahmen, Restrisiken (v0.2)
 
-Status: **offen** = PO-Entscheid nötig; **empfohlen** = Vorschlag liegt vor, gilt mit Freigabe des Konzepts als angenommen, sofern der PO nicht widerspricht.
+Status: **entschieden** = PO-Entscheid gemäss Review v0.1; **vorgeschlagen** = Vorschlag liegt vor,
+PO-Entscheid ausstehend; **offen** = noch zu klären.
 
 ## 1. Entscheidungen
 
-| ID | Thema | Empfehlung | Status | Dok. |
+| ID | Thema | Entscheid / Vorschlag | Status | Dok. |
 |---|---|---|---|---|
-| E-01 | Keine Einzelantworten, nur Zähler (keine Kreuzauswertungen) | so umsetzen | empfohlen | 01 |
-| E-02 | Keine Freitextantworten im MVP | so umsetzen | empfohlen | 01 |
-| E-03 | Keine demografischen Merkmale | so umsetzen | empfohlen | 01 |
-| E-04 | Parallele Hierarchien | Modell vorbereiten, Funktion Stufe 3 | **offen** | 01 |
-| E-05 | Trennung Token-Ausgabe / Ergebniszugriff je Team | konfigurierbar, im MVP aus | **offen** | 02 |
-| E-06 | Historische Ergebnisse: Berechtigung nach heutiger und/oder damaliger Struktur | Vereinigung beider | **offen** | 02 |
-| E-07 | Nur OIDC, Keycloak im MVP | so umsetzen | empfohlen | 02 |
-| E-08 | Externe Verankerung der Audit-Kette | täglicher Hash in separater Ablage | **offen** (Ablage?) | 02 |
-| E-09 | Keine Live-Teilnehmerzahl, nur Schwellenindikator | so umsetzen | empfohlen | 03 |
-| E-10 | Massnahmen-Link für Mitarbeitende | Stufe 2 | **offen** | 03 |
-| E-11 | Vergleichbarkeitserklärung für Frageversionen | zulassen, nur Kern, Vier-Augen | **offen** | 04 |
-| E-12 | Standardskala | 1–5 + «kann ich nicht beurteilen» | **offen** | 04 |
-| E-13 | Gleichgewichtung flach oder verschachtelt | flach im MVP | empfohlen | 05 |
-| E-14 | Exporte ohne Summen | so umsetzen | empfohlen | 05 |
-| E-15 | Konfidenzintervalle | nein im MVP | empfohlen | 05 |
-| E-16 | Vorrangregel sekundäre Sperrung | Aggregat-Vorrang (kleinste Untergruppe sperren) | **offen** | 07 |
-| E-17 | Sperrmuster je Frage oder einheitlich | einheitlich für Kern, je Frage für Zusatz | **offen** | 07 |
-| E-18 | Untergrenze für k | hart 5, nur Erhöhung | **offen** | 07 |
-| E-19 | Einstimmigkeitsschutz | nicht im MVP, Restrisiko R-03 | **offen** | 07 |
-| E-20 | Differential Privacy | nicht im MVP | empfohlen | 07 |
-| E-21 | Freie Gruppen nur mit Genehmigung Datenschutz | so umsetzen | **offen** | 07 |
-| E-22 | Technologiestack | Java 21/Spring Boot/PostgreSQL/React | **offen** | 13 |
-| E-23 | Zielumgebung (VM + Compose vs. Kubernetes) | VM + Compose im MVP | **offen** | 13 |
-| E-24 | Container-Registry | selbst gehostet (Harbor/Nexus) | **offen** | 13 |
-| E-25 | Lizenz und Sichtbarkeit des Repositorys | Lizenz vor Codebeginn; privat bis Klärung | **offen** | 13 |
+| E-01 | Keine individuellen Antwortbögen, nur Zähler | genehmigt (siehe E-26) | entschieden | 01 |
+| E-02 | Keine Freitextantworten im MVP | genehmigt | entschieden | 01 |
+| E-03 | Keine demografischen Merkmale | genehmigt | entschieden | 01 |
+| E-04 | Parallele Hierarchien | architektonisch vorbereitet (`hierarchy_id`), funktional später | entschieden | 01 |
+| E-05 | Trennung Token-Ausgabe / Ergebniszugriff (SoD-5) | im MVP unterstützt, im Produktivbetrieb aktiv; Abweichung nur mit organisatorischer Freigabe | entschieden | 02 |
+| E-06 | Historische Zugriffsrechte | nach aktueller Verantwortung; abweichende Rechte ausdrücklich vergebbar; Berechnungen strukturtreu | entschieden | 02 |
+| E-07 | OIDC mit Keycloak | genehmigt | entschieden | 02 |
+| E-08 | Externe Audit-Verankerung | vorbereiten (Kettenkopf exportierbar); Ablage offen | entschieden / Ablage offen | 02 |
+| E-09 | Laufende Umfragen | keine Ergebnisse, Rücklaufquoten oder Schwellenindikatoren | entschieden | 03 |
+| E-10 | Mitarbeitenden-Freigabe | im MVP, gleiche Datenschutzregeln | entschieden | 03 |
+| E-11 | Vergleichbarkeitserklärung | nur ausdrücklicher fachlicher Entscheid mit Vier-Augen | entschieden | 04 |
+| E-12 | Skala | 1–5 + «Nicht beurteilbar», Fragen auslassbar | entschieden | 04 |
+| E-13 | Gleichgewichtung | flach | entschieden | 05 |
+| E-14 | Exporte | keine Rohdaten, keine statistischen Summen | entschieden | 05 |
+| E-15 | Konfidenzintervalle | nicht im MVP | entschieden | 05 |
+| E-16 | Vorrangregel | Aggregat-Vorrang Standard, konfigurierbar, je Kampagne eingefroren | entschieden | 07 |
+| E-17 | Sperrmuster | je Frage; unvollständige Kategorien und eingeschränkte Vergleichbarkeit kennzeichnen | entschieden | 07 |
+| E-18 | k | harte Untergrenze 5, höher konfigurierbar, je Kampagne eingefroren | entschieden | 07 |
+| E-19 | Einstimmigkeitsschutz | **Regel H1–H6** | vorgeschlagen | 16 §3 |
+| E-20 | Differential Privacy | nicht im MVP | entschieden | 07 |
+| E-21 | Freie Auswertungsgruppen | im MVP, zentrale Prüfung + Datenschutzgenehmigung | entschieden | 07 |
+| E-22 | Stack | Java 21, Spring Boot, PostgreSQL, React, TypeScript – gepflegte Versionen | entschieden | 13, ADR-0002 |
+| E-23 | Zielumgebung | lokal Docker Compose; produktiv offen | entschieden / produktiv offen | 13 |
+| E-24 | Registry | nicht festgelegt, konfigurierbar | entschieden / offen | 13 |
+| E-25 | Repository | privat, keine Lizenzierung/Veröffentlichung ohne Freigabe | entschieden | 13 |
+| E-26 | Schutz gegen DB-/WAL-/Backup-Zugriff | **Variante B** verschlüsselter Eingangspuffer, Verbuchung nach Abschluss (berührt E-01 formal) | vorgeschlagen | 16 §2.7 |
+| E-27 | Register nach Restore | externes Freigabe-Journal, Sperrmodus, Rehydrierung | vorgeschlagen | 16 §4 |
+| E-28 | Benutzerverknüpfung | Vorab-Erfassung administrativer Benutzer über Benutzername; Bindung an (`issuer`, `sub`) beim ersten Login, danach unveränderlich | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0004 |
+| E-29 | Zeitliche Gültigkeit von Strukturänderungen | Änderungen nur am Ende der Zeitachse (keine rückwirkenden Einfügungen); gleicher Stichtag ersetzt die Version des Tages, Vorher-Zustand im Audit | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0003 |
 
-## 2. Offene Punkte (Klärung ausserhalb der Entwicklung)
+## 2. Offene Punkte
 
-| ID | Punkt | Verantwortlich (Vorschlag) |
+| ID | Punkt | Status |
 |---|---|---|
-| O-01 | Jenkins, Registry, Zielumgebungen, Netzwerkzone, Domain/TLS | PO + Betrieb |
-| O-02 | Rechtliche Würdigung (Datenschutzgesetz, Personalrecht, Informationssicherheit/Schutzbedarfsanalyse, Mitwirkung Personalvertretung) | PO + Datenschutzberatung/Rechtsdienst |
-| O-03 | Externes Review des Offenlegungskonzepts (Dok. 07) | PO |
-| O-04 | Reale Verteilung der Teamgrössen für die Simulation TS-DS-6 | PO |
-| O-05 | Benennung Datenschutzverantwortung (Rolle für Gruppen-Genehmigung) | PO |
-| O-06 | Kernfragen-Katalog (Inhalte) – fachlich, nicht Teil dieses Konzepts | PO / HR-Fachstelle |
+| O-01 | Jenkins, Registry, produktive Zielumgebung | später; Pipeline als Code vorbereitet |
+| O-02 | Rechtliche, datenschutz-, personalrechtliche und Informationssicherheitsprüfung | vor produktiver Nutzung |
+| O-03 | Unabhängiges Review des Offenlegungskonzepts | Voraussetzung für produktive Nutzung |
+| O-04 | Teamgrössen | synthetisch 3–20, inkl. < 5 und niedrigem Rücklauf |
+| O-05 | Datenschutzrolle | technisch vorgesehen; Besetzung offen |
+| O-06 | Kernfragenkatalog | PO liefert; bis dahin synthetische Beispielfragen |
+| O-07 | Eigentums- und Nutzungsrechte am Quellcode | vor Weitergabe zu klären |
+| O-08 | Ablage externe Verankerung / Freigabe-Journal (E-08, E-27) | offen |
+| O-09 | Schlüsselverwahrung für Eingangspuffer (E-26) | offen, Betriebsanforderung |
 
 ## 3. Annahmen
 
 | ID | Annahme | Auswirkung bei Abweichung |
 |---|---|---|
-| A-01 | Es existiert keine frühere Konzeption im Projekt; dieses Konzept ersetzt sie vollständig. | Abgleich nötig |
-| A-02 | MVP mit einem Mandanten. | gering (Modell vorbereitet) |
-| A-03 | Teams haben typischerweise 5–15 Personen. | Unterdrückungsrate steigt bei kleineren Teams stark |
-| A-04 | Endausbau bis ca. 2 000 Befragungseinheiten / 20 000 Teilnehmende je Kampagne. | NFR-Anpassung |
-| A-05 | Befragungsfrequenz etwa quartalsweise. | gering |
-| A-06 | Jenkins mit Docker-fähigen Agents ist verfügbar. | Pipeline-Anpassung |
-| A-07 | Aufwandsschätzung Dok. 10 ist grob (± 50 %). | Planung |
-| A-08 | NFR-Zahlen in Dok. 11 sind Vorschläge. | Neu festlegen |
-| A-09 | Java/Spring-Ökosystem ist bei einer späteren Übernahme (z. B. ISC-EJPD) betreibbar. | Stackwechsel vor Codebeginn |
-| A-10 | Teilnehmende haben Browserzugang (Desktop oder Mobilgerät), ggf. auch ausserhalb des Firmennetzes. | Erreichbarkeit/Netzwerkzone |
-| A-11 | Für die Durchführung besteht eine ausreichende rechtliche und personalrechtliche Grundlage (zu bestätigen, O-02). | Projektstopp möglich |
-| A-12 | Teammitglieder werden nicht im System erfasst; die Tokenverteilung erfolgt ausserhalb. | – |
+| A-01 | ~~Keine frühere Konzeption~~ – durch Review v0.1 bestätigt | – |
+| A-02 | MVP mit einem Mandanten | gering |
+| A-03 | Teams 3–20 Personen (O-04) | Sperrraten |
+| A-04 | Endausbau bis ca. 2 000 Befragungseinheiten / 20 000 Teilnehmende je Kampagne | NFR |
+| A-05 | Befragung etwa quartalsweise | gering |
+| A-06 | Jenkins-Agents mit Docker (später) | Pipeline-Anpassung |
+| A-07 | Aufwandsschätzung grob (± 50 %) | Planung |
+| A-08 | NFR-Zahlen Vorschläge | Neu festlegen |
+| A-09 | Java/Spring bei späterer Übernahme betreibbar | – (E-22 entschieden) |
+| A-10 | Browserzugang der Teilnehmenden | Netzwerkzone |
+| A-11 | Rechtliche Grundlage vorhanden | O-02 |
+| A-12 | Tokenverteilung ausserhalb des Systems; keine Teammitglieder erfasst | – |
+| A-13 | Entwicklungsumgebung: nur Docker vorausgesetzt (kein lokales JDK/Node) | ADR-0005 |
 
-## 4. Restrisiken (DS-10: technisch nicht ausschliessbar)
+## 4. Restrisiken (DS-10)
 
-| ID | Restrisiko | Eintritt | Schaden | Verbleibende Massnahmen |
-|---|---|---|---|---|
-| R-01 | **Scheinteilnehmende (Sybil):** Wer Tokens verteilt, kann selbst k−1 Tokens verwenden und so die Antwort der einzigen echten Person isolieren. | gering–mittel | hoch | Tokenzahl für Teilnehmende sichtbar, Warnungen, Audit der Tokenerzeugung, Verteilung durch Dritte, optional SoD (E-05), Nutzungsbedingungen |
-| R-02 | **Insiderwissen:** Teilnehmende kennen ihre eigene Antwort (und evtl. die anderer) und können bei kleinen n Rückschlüsse auf die übrigen ziehen. | mittel | mittel | Höheres k für sensible Fragen; Kommunikation |
-| R-03 | **Einstimmigkeit:** Antworten alle ≥ k Personen eines Atoms gleich, ist jede Einzelantwort bekannt (z. B. Mittel 1.0). | gering–mittel | mittel | Verteilung erst ab n ≥ 10; Transparenz; E-19 |
-| R-04 | **Inferenz über Befragungswellen:** Bei kleinen Zusammensetzungsänderungen kann eine Veränderung plausibel einer Person zugeschrieben werden (statistisch, nicht exakt). | mittel | gering–mittel | Hinweis «Zusammensetzung geändert», Mindestdifferenz |
-| R-05 | **Parallele Kampagnen** mit gleicher Frage und überlappenden Teilnehmenden. | gering | mittel | Planungswarnung |
-| R-06 | **Privilegierter technischer Zugriff:** Wer während der Laufzeit DB oder Backups wiederholt liest, kann die Zähleränderung einer einzelnen Abgabe beobachten und mit Wissen über den Abgabezeitpunkt verknüpfen. | gering | hoch | SoD, getrennte DB-Rollen, Zugriffsprotokoll, Vier-Augen für DB-Zugriff, verschlüsselte Backups; Ausbaustufe: verzögerte gebündelte Verbuchung |
-| R-07 | **Zweckentfremdung** als Leistungs-/Disziplinarcontrolling (z. B. Druck auf schlecht bewertete Teamleitungen). | mittel | hoch | Keine Rankings, Nutzungsbedingungen, Revision; primär organisatorisch |
-| R-08 | **Teilnahmezahlen** kleiner Teams sind per Differenz ermittelbar (z. B. «nur 2 haben teilgenommen»). | mittel | gering | Bewusst akzeptiert; keine Antwortinformation |
-| R-09 | **Implementierungsfehler** im Offenlegungs- oder Berechtigungscode. | gering | hoch | Angreifer-Simulator, Invariantenjob, Mutationstests, Pen-Test, externes Review |
-| R-10 | **Sozialer Druck** zur Teilnahme oder zum Vorzeigen der Antworten. | mittel | mittel | Kommunikation, Freiwilligkeit; nicht technisch lösbar |
-| R-11 | **Nutzwertrisiko:** In Organisationen mit vielen Kleinstteams führt der Schutz zu vielen gesperrten Ergebnissen. | mittel | mittel (fachlich) | Zusammengelegte Befragungseinheiten, Simulation TS-DS-6 vor Rollout |
-| R-12 | **Rechtliches Risiko:** Ob die Aggregate rechtlich als anonym gelten, ist durch die zuständigen Stellen zu bestätigen. | unbekannt | hoch | O-02 vor Produktivbetrieb |
+| ID | Restrisiko | Eintritt | Schaden | Massnahmen | Änderung v0.2 |
+|---|---|---|---|---|---|
+| R-01 | Scheinteilnehmende (Sybil) | gering | hoch | SoD-5 aktiv, Token-Obergrenze, Transparenz, Protokoll | Eintritt gesenkt |
+| R-02 | Insiderwissen (eigene/fremde Antworten) | mittel | mittel | höheres k für sensible Fragen | – |
+| R-03 | Einstimmigkeit: in Gruppen ≥ k_dist sichtbar; probabilistische Schlüsse («fast alle») bleiben | gering–mittel | mittel | Regel H | präzisiert |
+| R-04 | Inferenz über Befragungswellen (Panel) | mittel | gering–mittel | Hinweis, Mindestdifferenz | – |
+| R-05 | Parallele Kampagnen | gering | mittel | Planungswarnung | – |
+| R-06 | Privilegierter technischer Zugriff | gering | hoch | E-26 Variante B, Schlüsseltrennung; Rest: Teilnahmezeitpunkte, Vollzugriff DB+Schlüssel | reduziert (nach E-26) |
+| R-07 | Zweckentfremdung als Leistungscontrolling | mittel | hoch | keine Rankings, Nutzungsbedingungen | – |
+| R-08 | Teilnahmezahlen per Differenz | gering | gering | H6: nur für freigegebene Gruppen | weitgehend behoben |
+| R-09 | Implementierungsfehler | gering | hoch | Simulator (linear, CP-SAT, Enumeration), Invariantenjob, Review | – |
+| R-10 | Sozialer Druck | mittel | mittel | Kommunikation | – |
+| R-11 | Nutzwert (viele Sperrungen) | mittel–hoch | mittel | Zusammenlegung, TS-DS-6; Regel H und freie Gruppen erhöhen Sperrraten | erhöht |
+| R-12 | Rechtliches Risiko | unbekannt | hoch | O-02 | – |
+| R-13 | Restinformation durch ergebnisabhängige Verweigerung (H4) | gering | gering | einheitlicher Status, Seltenheit | neu |
+| R-14 | Verlust von DB **und** Freigabe-Journal | sehr gering | hoch | getrennte Ablage; Notfall: Sperrung | neu |
+| R-15 | Inkrement 1: MFA im Entwicklungs-Realm nicht erzwungen | – (nur Entwicklung) | – | Produktiv-Realm erzwingt MFA (vor produktiver Nutzung umzusetzen) | neu |

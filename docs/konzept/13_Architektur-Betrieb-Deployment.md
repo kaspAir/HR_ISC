@@ -30,8 +30,8 @@ trotzdem klare Schnitte für eine spätere Auftrennung (z. B. Teilnahme-Komponen
 
 ## 2. Technologievorschlag
 
-> **Offene Entscheidung E-22:** Technologiestack. Empfehlung (bewährt in der Bundesverwaltung,
-> gut übergabefähig, Open Source):
+> **Entscheid E-22 (PO, v0.2):** Java 21, Spring Boot, PostgreSQL, React und TypeScript; nur
+> unterstützte, sicherheitsgepflegte Versionen. Konkrete Versionen: [ADR-0002](../adr/0002-technologie-und-versionen.md).
 
 | Schicht | Vorschlag | Alternative |
 |---|---|---|
@@ -77,8 +77,10 @@ pipeline {
 - GitHub → Jenkins per Webhook (Multibranch-Pipeline); Pull Requests laufen bis «Image».
 - Vor jedem Produktionsdeployment automatisches DB-Backup.
 
-> **Offener Punkt O-01:** Jenkins-Instanz (wo, wer betreibt, Agents mit Docker?), Container-Registry
-> (z. B. Harbor/Nexus, selbst gehostet), Zielumgebungen (VM/Kubernetes, Netzwerkzone), Domain/TLS.
+> **O-01 / E-23 / E-24 (PO, v0.2):** Jenkins, Registry und produktive Zielumgebung werden später
+> entschieden. Die Pipeline liegt als Code vor (`Jenkinsfile`), die Registry ist über die Variable
+> `REGISTRY` konfigurierbar, Deploy-Stufen sind ohne Konfiguration inaktiv. Die lokale Entwicklung
+> hängt nicht von Jenkins ab (Docker Compose, ADR-0005).
 
 ## 4. Betrieb (ARC-05)
 
@@ -107,6 +109,7 @@ HR_ISC/
 └─ tools/     testdaten-generator/ · angreifer-simulator/
 ```
 
-> **Offene Entscheidung E-25:** Lizenz und Sichtbarkeit des Repositorys. Für eine spätere Übernahme
-> durch eine Bundesstelle ist der Open-Source-Grundsatz des EMBAG zu prüfen. Empfehlung: Lizenz
-> festlegen, bevor Code entsteht (z. B. EUPL-1.2 oder Apache-2.0); Repository bis zur Klärung privat.
+> **Entscheid E-25 (PO, v0.2):** Repository bleibt privat. Keine öffentliche Lizenzierung oder
+> Veröffentlichung ohne ausdrückliche Freigabe. Eigentums- und Nutzungsrechte sind vor einer
+> späteren Weitergabe zu klären (offener Punkt O-07). Abhängigkeiten werden auf übergabefreundliche
+> Lizenzen geprüft (SBOM).

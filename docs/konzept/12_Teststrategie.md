@@ -75,6 +75,12 @@ für i in 1..N (N = 10 000 in CI, 1 000 000 nächtlich):
 Damit wird geprüft, dass **kein** gesperrtes Teilaggregat durch irgendeine Linearkombination
 freigegebener Werte bestimmbar ist – unabhängig von der Atom-Argumentation des Produktionscodes.
 
+**v0.2:** Die Zeilenraumprüfung bleibt bestehen, ist aber **nicht** alleiniger Sicherheitsnachweis.
+Ergänzt durch TS-DS-7 (ganzzahlige Ableitung mit CP-SAT), TS-DS-8 (vollständige Enumeration als
+Orakel), TS-DS-9 (Export-/Kanalkombination), TS-DS-10 (Teilnahmedifferenz), TS-DS-11
+(Statusgleichheit) und TS-DS-12 (Restore) – Details in [Dokument 16 §5](16_Vertiefte-Offenlegungsanalyse.md).
+Synthetische Teamgrössen 3–20 inkl. < 5 und niedrige Rücklaufquoten (O-04).
+
 ### TS-DS-3 Property-Tests der Invarianten
 
 - Atomregel gilt nach jeder Operation.
@@ -104,7 +110,13 @@ Anteil gesperrter Teams/Aggregate je Ebene für k = 5, 6, 7 und E-17-Varianten �
 - **Pen-Test** vor Produktivsetzung (AK-NFR-3).
 - **Usability-Test** der Transparenzseite mit 5 Personen aus der Zielgruppe (Verständnis der Zusagen).
 
-## 6. Umgebungen
+## 6. Testumsetzung Inkrement 1
+
+Für Inkrement 1 (ohne Umfragen/Auswertungen) gelten TS-IAM-1…4 sowie Struktur- und Architekturtests;
+Ausführung lokal über Docker (`tools/test.ps1` / `tools/test.sh`) und in Jenkins identisch.
+Ergebnisse: [docs/test/Testbericht-Inkrement-1.md](../test/Testbericht-Inkrement-1.md).
+
+## 7. Umgebungen
 
 | Umgebung | Zweck | Daten |
 |---|---|---|

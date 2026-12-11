@@ -77,6 +77,14 @@ Bewertung: **W** = Wahrscheinlichkeit ohne Massnahme (h/m/n), **S** = Schaden (h
 | Exporte | T-06c | Gleicher Dienst, Paritätstest, Protokollierung. |
 | Unterschiedliche Berechtigungen | T-04 | Globales Register: Freigabe ist betrachterunabhängig. |
 
+## 4a. Vertiefung v0.2
+
+Die PO-Prüfaufträge (Einstimmigkeit, ganzzahlige Skalen, Kennzahl-Kombination, Sperrstatus,
+Teilnahmedifferenz, Sybil, technische Zugriffe inkl. WAL/Backups, Historie/Überlappung, Exporte)
+sind in [Dokument 16](16_Vertiefte-Offenlegungsanalyse.md) untersucht. Die dort gezeigten
+Gegenbeispiele (z. B. §2.3) belegen, dass «keiner (beweisbar)» in §3.1 nur für die **lineare**
+Rekonstruktion gilt; ganzzahlige Inferenz wird durch Regel H adressiert.
+
 ## 5. Restrisiken
 
 Siehe [Dokument 14](14_Register-Entscheidungen-Annahmen-Risiken.md), Abschnitt «Restrisiken» (R-01…R-12).

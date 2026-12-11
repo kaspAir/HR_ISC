@@ -3,13 +3,16 @@
 Priorität: **M** = Muss (MVP), **S** = Soll (Stufe 2), **K** = Kann (Stufe 3).
 Akzeptanzkriterien: siehe [Dokument 11](11_Akzeptanzkriterien.md) (Verweis AK-xx).
 Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
+Zuordnung zu Inkrementen: [Dokument 17](17_Inkrementplanung.md). **v0.2:** Anpassungen gemäss Review PO (geänderte Prioritäten mit «(v0.2)» markiert).
 
 ## EP-01 Fundament und Betrieb (ARC)
 
 | ID | Story | Prio | AK |
 |---|---|---|---|
 | US-101 | Als Betrieb will ich die Anwendung mit `docker compose up` (App, PostgreSQL, Keycloak, Reverse Proxy) starten, damit sie vollständig selbst gehostet läuft. | M | AK-ARC-1 |
-| US-102 | Als Entwicklungsteam wollen wir eine Jenkins-Pipeline (Build, Tests, Qualitäts- und Sicherheitsscans, Image, Deploy Test, manuelles Gate Produktion). | M | AK-ARC-2 |
+| US-102 | Als Entwicklungsteam wollen wir eine Jenkins-Pipeline als Code (Build, Tests, Scans, Image; Deploy-Stufen vorbereitet, ohne externe Infrastruktur vorauszusetzen). | M | AK-ARC-2 |
+| US-108 | Lokale Entwicklung und Tests vollständig ohne Jenkins und ohne lokal installiertes JDK/Node (Docker). | M | AK-ARC-8 |
+| US-109 | Synthetische Testdaten (Organisation mit Value Streams, Teams 3–20 Personen). | M | AK-ARC-9 |
 | US-103 | Als Betrieb will ich Datenbankmigrationen versioniert und automatisch ausführen (Flyway). | M | AK-ARC-3 |
 | US-104 | Als Betrieb will ich dokumentierte Backup-/Restore-Skripte mit Restore-Test. | M | AK-ARC-4 |
 | US-105 | Als Betrieb will ich Health-, Readiness- und Metrik-Endpunkte (Prometheus-Format). | M | AK-NFR-6 |
@@ -28,7 +31,7 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-206 | Teamgrössen-Band je OE pflegen (ohne Personendaten). | M | AK-ORG-6 |
 | US-207 | Lineage (Split/Merge/Rename) erfassen. | S | AK-ORG-7 |
 | US-208 | Struktur per CSV importieren/abgleichen. | S | – |
-| US-209 | Parallele Hierarchien (Sichten). | K | – |
+| US-209 | Parallele Hierarchien (Sichten) – Datenmodell in Inkrement 1 vorbereitet (`hierarchy_id`), Funktion später (E-04). | K | AK-ORG-8 |
 
 ## EP-03 Identität und Berechtigungen (IAM)
 
@@ -39,7 +42,11 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-303 | Rollen mit OE-Scope, Vererbung und Gültigkeit zuweisen; mehrere je Benutzer. | M | AK-IAM-3 |
 | US-304 | Serverseitige Prüfung jedes Zugriffs (Default-Deny). | M | AK-IAM-4 |
 | US-305 | SoD-Regeln 1–3 erzwingen. | M | AK-IAM-5 |
-| US-306 | Hash-verkettetes Audit-Protokoll für Berechtigungs- und Konfigurationsänderungen, Ergebniszugriffe, Exporte. | M | AK-IAM-6 |
+| US-306 | Hash-verkettetes Audit-Protokoll für Berechtigungs- und Konfigurationsänderungen, Ergebniszugriffe, Exporte; Export des Kettenkopfs für externe Verankerung (E-08 vorbereitet). | M | AK-IAM-6 |
+| US-309 | SoD-5: Token-Ausgabe und Ergebniszugriff bei überschneidenden Geltungsbereichen unvereinbar, Mandanteinstellung standardmässig aktiv (v0.2, E-05). | M | AK-IAM-7 |
+| US-310 | Ausnahmeverfahren SoD-5 mit protokollierter organisatorischer Freigabe (v0.2). | M | AK-IAM-8 |
+| US-311 | Ausdrückliche historische Zuweisung auf Kampagnen-Schnappschuss (v0.2, E-06). | M | AK-IAM-9 |
+| US-312 | Mandantenweite Zuweisungen (Scope «gesamter Mandant»). | M | AK-IAM-3 |
 | US-307 | Vier-Augen-Prinzip für Ergebnisrollen (SoD-4). | S | – |
 | US-308 | IdP-Gruppen auf Rollenzuweisungen abbilden. | S | – |
 
@@ -53,7 +60,7 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-404 | Teamzusatzfragen pflegen. | M | AK-FB-3 |
 | US-405 | Effektiven Fragebogen einer Befragungseinheit in der Vorschau sehen. | M | AK-FB-4 |
 | US-406 | Versionen-Diff anzeigen. | S | – |
-| US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). | S | AK-FB-5 |
+| US-407 | Vergleichbarkeitserklärung mit Vier-Augen (E-11). | M (v0.2) | AK-FB-5 |
 
 ## EP-05 Kampagnen und Teilnahme (UM)
 
@@ -66,7 +73,7 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-505 | Tokens je Befragungseinheit erzeugen (PDF, CSV), nur Hash speichern. | M | AK-UM-5 |
 | US-506 | Teilnahmeseite mit Transparenzinformationen und Token im URL-Fragment. | M | AK-UM-6 |
 | US-507 | Abgabe in einer Transaktion: Zähler erhöhen, Token verbrauchen, nichts weiter speichern. | M | AK-UM-7 |
-| US-508 | Laufende Kampagne: nur Schwellenindikator anzeigen. | M | AK-DS-8 |
+| US-508 | Laufende Kampagne: weder Ergebnisse noch Rücklauf noch Schwellenindikator (v0.2, E-09). | M | AK-DS-8 |
 | US-509 | Kampagne schliessen → Standardfreigabe auslösen. | M | AK-DS-3 |
 | US-510 | Zusammengelegte Befragungseinheit im Assistenten bilden. | S | – |
 | US-511 | Erinnerungen und Serienmail-Versand über Drittstelle. | S | – |
@@ -83,6 +90,11 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-606 | Angreifer-Simulator als Test-Suite. | M | AK-DS-7 |
 | US-607 | Nächtlicher Invariantenjob mit Alarm. | M | AK-DS-9 |
 | US-608 | Öffentliche, versionierte Regelbeschreibung. | M | AK-UM-6 |
+| US-609 | Regel H1–H6 (Ausweisungsstufen, zwei Register, Kappung, Ableitungsprüfung, einheitlicher Status, Teilnahme nur für freigegebene Gruppen) – nach Freigabe E-19 (v0.2). | M | AK-DS-11, AK-DS-12 |
+| US-610 | Externes Freigabe-Journal, Sperrmodus nach Restore, Rehydrierung (v0.2, E-27). | M | AK-DS-13 |
+| US-611 | Verschlüsselter Eingangspuffer mit Verbuchung erst nach Abschluss (v0.2, E-26 – nach Entscheid). | M | AK-DS-14 |
+| US-612 | Simulator-Erweiterung: CP-SAT-Ableitungsprüfung, Enumerations-Orakel, Export-/Kanalkombination, Teilnahmedifferenz, Statusgleichheit (v0.2). | M | AK-DS-7, AK-DS-15 |
+| US-613 | Konfigurierbare Vorrangregel, bei Veröffentlichung eingefroren (v0.2, E-16). | M | AK-DS-3 |
 
 ## EP-07 Auswertung (REP)
 
@@ -94,7 +106,10 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-704 | Heatmap direkte Untereinheiten (Kernkategorien, Strukturreihenfolge). | M | AK-REP-4 |
 | US-705 | Zeitreihe strukturtreu mit Kennzeichnung geänderter Zusammensetzung. | M | AK-REP-5 |
 | US-706 | Export CSV/XLSX über den Offenlegungsdienst. | M | AK-REP-6 |
-| US-707 | Freie Auswertungsgruppen beantragen/genehmigen/auswerten. | S | AK-REP-7 |
+| US-707 | Freie Auswertungsgruppen (auch OE-übergreifend im Mandanten) beantragen/genehmigen/auswerten (v0.2: MVP). | M | AK-REP-7 |
+| US-711 | Gespeicherte, wiederkehrende Auswertungsgruppen, je Kampagne neu geprüft (v0.2). | M | AK-REP-9 |
+| US-712 | Value-Stream-Auswertung (als Hierarchieebene oder gespeicherte Gruppe) (v0.2). | M | AK-REP-10 |
+| US-713 | Zeitreihen auf allen zulässigen Ebenen inkl. freier/gespeicherter Gruppen (v0.2). | M | AK-REP-5 |
 | US-708 | Umgeschlüsselte Sicht auf heutige Struktur. | S | AK-REP-8 |
 | US-709 | PDF-Bericht. | S | – |
 | US-710 | Verschachtelte Gleichgewichtung. | K | – |
@@ -106,7 +121,7 @@ Reihenfolge innerhalb der Epics = empfohlene Umsetzungsreihenfolge.
 | US-801 | Massnahme je OE erfassen, optional Kampagne/Kategorie. | M | AK-MA-1 |
 | US-802 | Status-Workflow mit Historie. | M | AK-MA-2 |
 | US-803 | Statusübersicht für übergeordnete Führung. | M | AK-MA-3 |
-| US-804 | Team-Link für Mitarbeitende (E-10). | S | – |
+| US-804 | Mitarbeitenden-Freigabe ausgewählter Aggregate und Massnahmen über denselben Offenlegungsdienst (v0.2, E-10: MVP). | M | AK-MA-4 |
 
 ## EP-09 Dokumentation und Übergabe (ARC-05, ARC-07)
 

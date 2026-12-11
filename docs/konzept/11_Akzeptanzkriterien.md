@@ -2,6 +2,7 @@
 
 Form: *Gegeben / Wenn / Dann*. Jedes Kriterium ist automatisiert (A) oder manuell/Review (R) prüfbar.
 Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
+**v0.2:** Ergänzungen gemäss Review PO; Kriterien, die in Inkrement 1 geprüft werden, sind in [Dokument 17](17_Inkrementplanung.md) aufgeführt.
 
 ## 1. Funktionale Kriterien
 
@@ -15,6 +16,7 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-ORG-4 | Eine archivierte OE kann nicht in den Geltungsbereich einer neuen Kampagne aufgenommen werden; ihre historischen Ergebnisse bleiben für Berechtigte abrufbar. | A |
 | AK-ORG-5 | Strukturabfrage zu beliebigem Stichtag liefert exakt die damals gültigen Versionen (Property-Test gegen Referenzimplementierung). | A |
 | AK-ORG-6 | Das Datenmodell enthält keine Tabelle/Spalte mit Namen, E-Mail oder Personalnummer von Teilnehmenden (Schema-Review + automatischer Schema-Check). | A+R |
+| AK-ORG-8 | Jede OE-Version trägt eine `hierarchy_id` (Standard-Hierarchie); Strukturabfragen und Zyklusprüfung arbeiten je Hierarchie (Vorbereitung E-04). | A |
 | AK-ORG-7 | Bei Merge von Team A und B zu C zeigt die Zeitreihe von C vor dem Merge keine Werte, aber den Hinweis «hervorgegangen aus A, B». | A |
 
 ### Berechtigungen (IAM)
@@ -26,6 +28,9 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-IAM-3 | Benutzer mit `RESULT_READ` auf Bereich B (vererbt) sieht alle Teams unter B, keine ausserhalb; mit zweiter Zuweisung auf Team Z zusätzlich Z. | A |
 | AK-IAM-4 | Für **jeden** Endpunkt der API existiert ein Test «unberechtigt → 403/404»; ein Endpunkt ohne Prüfannotation lässt den Build scheitern. | A |
 | AK-IAM-5 | Zuweisung von `RESULT_READ` an einen Benutzer mit `SYS_OPERATE` wird abgelehnt; Selbstzuweisung wird abgelehnt. | A |
+| AK-IAM-7 | Mit aktiver Mandanteinstellung wird die Zuweisung einer Rolle mit `TOKEN_ISSUE` abgelehnt, wenn derselbe Benutzer `RESULT_READ`/`RESULT_EXPORT` in einem überschneidenden Geltungsbereich hat – und umgekehrt. Nicht überschneidende Bereiche sind zulässig. | A |
+| AK-IAM-8 | Eine SoD-5-Ausnahme ist nur mit Begründung und Freigabe durch eine zweite berechtigte Person möglich und wird protokolliert. | A |
+| AK-IAM-9 | Ohne historische Zuweisung sieht eine Führungsperson Kampagnen nur für OE, für die sie heute verantwortlich ist; mit ausdrücklicher historischer Zuweisung zusätzlich die zugewiesenen Schnappschuss-Einheiten. | A |
 | AK-IAM-6 | Jede Rollenänderung erzeugt genau einen Audit-Eintrag mit Vorher/Nachher; Manipulation eines Eintrags in der DB wird von der Kettenprüfung erkannt; das Protokoll enthält keine Einträge zu Token-Prüfungen oder Abgaben. | A |
 
 ### Fragebogen (FB)
@@ -61,8 +66,13 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-DS-5 | Nach Freigabe von A und B wird die freie Gruppe {A, C} (n_C = 3) abgelehnt; Gruppe {A, B, C, D} mit D (n_D = 6) einzeln frei wird ebenfalls abgelehnt ({C} wäre exponiertes Atom). Gruppe {C, E} mit n_E = 4, wobei weder C noch E in einer freigegebenen Gruppe liegen, wird angenommen (Atom {C, E}, n = 7). | A |
 | AK-DS-6 | Gleichgewichtung schliesst gesperrte Teams aus und weist «über m von n Teams» aus; mit < 2 freien Teams kein Wert. Kategoriewert nur bei vollständig freigegebenen Fragen. | A |
 | AK-DS-7 | Angreifer-Simulator: 10 000 Zufallsszenarien (≤ 12 Blätter, bis 30 Gruppenanfragen, inkl. Gleichgewichtung und Umschlüsselung) ohne einzige Rekonstruktion einer Teilmenge mit 0 < n < k. | A |
-| AK-DS-8 | Während der Laufzeit liefert jede Ergebnis-API 409 «Kampagne läuft»; die Statusansicht zeigt pro Team nur «Mindestbeteiligung erreicht ja/nein». | A |
+| AK-DS-8 | Während der Laufzeit liefert jede Ergebnis-, Rücklauf- und Status-API ausser «läuft»/Tokenzahl die Antwort 409 «Kampagne läuft»; es existiert kein Schwellenindikator (v0.2). | A |
 | AK-DS-9 | Ein künstlich injizierter Register-Verstoss wird vom Invariantenjob innerhalb eines Laufs gemeldet. | A |
+| AK-DS-11 | Für «gesperrt wegen n < k», «sekundär gesperrt», «H4-verweigert» und «Gruppe abgelehnt» sind HTTP-Status und Antwortkörper byte-identisch (v0.2). | A |
+| AK-DS-12 | Verteilung, SD und Top-2 erscheinen nur für Gruppen der Stufe V (Atome ≥ k_dist); Mittelwerte ausserhalb [1.5; 4.5] in Stufe M werden gekappt; Gegenbeispiel Dok. 16 §2.3 wird nicht offengelegt. | A |
+| AK-DS-13 | Backup → neue Gruppenfreigabe → Restore: Anwendung startet im Sperrmodus; nach Rehydrierung aus dem Journal enthält das Register die Freigabe; erst dann werden Ergebnisse ausgeliefert. | A |
+| AK-DS-14 | Während einer laufenden Kampagne enthält die DB keine unverschlüsselten Antworten und keine Zähleränderungen; nach Abschluss sind Puffer gelöscht und Schlüssel vernichtet (nach Entscheid E-26). | A |
+| AK-DS-15 | CP-SAT-Prüfung und Enumerations-Orakel liefern für 10 000 Kleinstszenarien identische Ergebnisse; in keinem freigegebenen Szenario ist für ein Team ein Wert für alle Mitglieder erzwungen. | A |
 | AK-DS-10 | UI, CSV, XLSX und API liefern für dieselbe Anfrage identische Werte und Sperrmarkierungen (Paritätstest). | A |
 
 ### Reporting (REP)
@@ -76,6 +86,8 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-REP-5 | Zeitreihe über 4 Kampagnen mit Teamzugang zeigt Hinweis «Zusammensetzung geändert» mit Detail. | A |
 | AK-REP-6 | Export nur mit `RESULT_EXPORT`; Exportinhalt = Ansicht (AK-DS-10); jeder Export protokolliert. | A |
 | AK-REP-7 | Freie Gruppe nur aus Teams im eigenen Scope; ohne Genehmigung keine Ergebnisse. | A |
+| AK-REP-9 | Eine gespeicherte Gruppe wird in jeder Kampagne neu geprüft; eine Ablehnung in Kampagne 2 beeinflusst die Freigabe in Kampagne 1 nicht. | A |
+| AK-REP-10 | Value-Stream-Auswertungen funktionieren sowohl als Hierarchieebene als auch als gespeicherte Gruppe. | A |
 | AK-REP-8 | Umgeschlüsselte Sicht ist sichtbar gekennzeichnet und erzeugt Register-Einträge der alten Kampagne. | A |
 
 ### Massnahmen (MA)
@@ -84,6 +96,7 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 |---|---|---|
 | AK-MA-1 | Massnahme erfordert OE; Kampagne/Kategorie optional; Felder Beschreibung, Verantwortlichkeit, Zieltermin, Status. | A |
 | AK-MA-2 | Jeder Statuswechsel erzeugt einen Historieneintrag. | A |
+| AK-MA-4 | Mitarbeitenden-Freigabe zeigt nur bereits freigegebene Werte über den Offenlegungsdienst, Link widerrufbar, Schlüssel nicht in Server-Logs. | A |
 | AK-MA-3 | Führung auf Bereich sieht Statusübersicht aller Massnahmen darunter, Teamleitung nur die eigenen; keine Auswertung «Massnahmen je Person». | A |
 
 ## 2. Nichtfunktionale Kriterien
@@ -106,7 +119,10 @@ Zahlenwerte in NFR sind **Annahmen (A-08)** und vom PO zu bestätigen.
 | AK-ARC-1 | Frische VM mit Docker: Installation nach Handbuch in < 60 min durch Person ausserhalb des Teams. | R |
 | AK-ARC-2 | Jeder Push auf `main` durchläuft die Jenkins-Pipeline; Deployment in Produktion nur nach manueller Freigabe. | A+R |
 | AK-ARC-3 | Upgrade von Version n auf n+1 mit Daten ohne manuellen Eingriff; Rückweg dokumentiert. | A |
-| AK-ARC-4 | Backup → Restore in leere Umgebung → Kettenprüfung Audit + Invariantenjob grün. | A |
+| AK-ARC-4 | Backup → Restore in leere Umgebung → Kettenprüfung Audit + Invariantenjob grün; Register-Konsistenz gemäss AK-DS-13. | A |
 | AK-ARC-5 | Organisationsspezifische Texte/Logos/Schwellen ausschliesslich über Konfiguration. | A+R |
 | AK-ARC-6 | Build aus dem Repository ohne Internetzugriff auf proprietäre Dienste möglich (Artefakt-Mirror erlaubt); SBOM und Lizenzliste werden erzeugt; keine Copyleft-Abhängigkeit, die die Übergabe behindert (Review). | A+R |
+| AK-ARC-8 | Ein Checkout auf einem Rechner mit nur Docker genügt für Build, alle Tests und lokalen Start (kein JDK/Node/Jenkins nötig). | A+R |
+| AK-ARC-9 | Synthetischer Datensatz: ≥ 3 Value Streams, Teams 3–20 Personen inkl. < 5, ohne reale Personendaten. | A |
+| AK-ARC-10 | Repository enthält keine Zugangsdaten (Secret-Scan in Pipeline und lokal). | A |
 | AK-ARC-7 | Jede Repository-Abfrage filtert nach `tenant_id` (Architekturtest); Test mit zwei Mandanten zeigt keine Querzugriffe. | A |

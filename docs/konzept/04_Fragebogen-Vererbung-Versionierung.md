@@ -47,9 +47,9 @@ zuordnen (z. B. reiner Tippfehler, sprachliche Glättung einer Übersetzung). Di
 enthält Begründung, Datum und Person und wird in jeder Zeitreihe als Fussnote angezeigt.
 Skalenänderungen und Polaritätswechsel sind **nie** erklärbar vergleichbar (systemseitig blockiert).
 
-> **Offene Entscheidung E-11:** Ist die Vergleichbarkeitserklärung überhaupt zulässig, oder gilt
-> strikt «neue Version = neue Zeitreihe»? Empfehlung: zulassen, aber nur für Kernfragen und mit
-> Vier-Augen-Prinzip.
+> **Entscheid E-11 (PO, v0.2):** Vergleichbarkeit geänderter Frageversionen nur aufgrund eines
+> ausdrücklichen fachlichen Entscheids unter Anwendung des Vier-Augen-Prinzips (erfassende und
+> bestätigende Person verschieden, beide protokolliert).
 
 ## 4. Kategorien
 
@@ -72,7 +72,7 @@ Jede Frage trägt in jeder Ansicht ein Herkunftsmerkmal:
 
 ## 6. Skalen
 
-> **Offene Entscheidung E-12:** Standardskala. Empfehlung: 5-stufige Zustimmungsskala
-> (1 = trifft gar nicht zu … 5 = trifft voll zu) plus «kann ich nicht beurteilen».
+> **Entscheid E-12 (PO, v0.2):** 5-stufige Zustimmungsskala (1 = trifft gar nicht zu … 5 = trifft
+> voll zu), ergänzt um «Nicht beurteilbar»; jede Frage darf unbeantwortet bleiben.
 > Negativ formulierte Fragen werden mit `polarity = negativ` gekennzeichnet und in Kategoriewerten
 > umgepolt (`x' = min + max − x`). Die Skala ist pro Frageversion fixiert.

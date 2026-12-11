@@ -2,6 +2,13 @@
 
 | Anf. | Konzept | Backlog | Akzeptanz / Test |
 |---|---|---|---|
+| Review v0.1 Ziff. 3 (MVP-Auswertungen) | 10, 17 | US-707, US-711, US-712, US-713 | AK-REP-5, AK-REP-7, AK-REP-9, AK-REP-10 |
+| Review v0.1 Ziff. 4 (Datenschutz vertieft) | 16 | US-609…613 | AK-DS-11…15, TS-DS-7…12 |
+| E-05 SoD-5 | 02 §4 | US-309, US-310 | AK-IAM-7, AK-IAM-8 |
+| E-06 historische Rechte | 02 §5 | US-311 | AK-IAM-9 |
+| E-10 Mitarbeitenden-Freigabe | 03 §8 | US-804 | AK-MA-4 |
+| Lokale Entwicklung ohne Jenkins (O-01) | 13, ADR-0005 | US-108 | AK-ARC-8 |
+| Synthetische Testdaten (O-04, O-06) | 12, 17 | US-109 | AK-ARC-9 |
 | ORG-01 | 01 §2.1 | US-202 | AK-ORG-2 |
 | ORG-02 | 01 §1, §2.1 | US-201, US-202 | AK-ORG-1, AK-ORG-2 |
 | ORG-03 | 01 §2.1 (OE-Typen) | US-201 | AK-ORG-1 |
@@ -66,3 +73,4 @@
 | ARC-05 | 13 §4 | US-901 | AK-ARC-1, AK-ARC-3, AK-ARC-4 |
 | ARC-06 | 13 §2 | US-101 | AK-ARC-6 |
 | ARC-07 | 13 §4–5 | US-902, US-904 | AK-ARC-6 |
+| DoD Inkr. 1: keine Zugangsdaten | 13 | US-101 | AK-ARC-10 |

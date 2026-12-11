@@ -26,13 +26,13 @@ Entwurf ──(Prüfung bestanden)──> Geplant ──(opens_at)──> Laufen
 |---|---|
 | Entwurf → Geplant (**Veröffentlichung**) | Struktur-Schnappschuss (UM-04), effektive Fragebogen je Befragungseinheit eingefroren (FB-06), `k` und Regelversion eingefroren, Plausibilitätsprüfungen (s. 4). |
 | Geplant → Laufend | Tokens werden gültig. |
-| Laufend | **Keine Ergebnisse** (DS-08). Sichtbar: je Umfrage nur «Mindestbeteiligung erreicht ja/nein» und ausgegebene Tokenzahl. |
+| Laufend | **Keine Ergebnisse, keine Rücklaufquoten, keine Schwellenindikatoren** (DS-08, E-09). Sichtbar: nur Status «läuft» und die ausgegebene Tokenzahl. |
 | Laufend → Geschlossen | Tokens ungültig; keine Abgaben mehr. |
 | Geschlossen → Ausgewertet | Offenlegungsdienst berechnet die **Standardfreigabe** (Dok. 07) deterministisch; danach sind Ergebnisse abrufbar. |
 
-> **Entscheidung E-09 (Empfehlung):** Während der Laufzeit keine Zwischenergebnisse, auch keine
-> exakte Teilnehmerzahl je Team (nur Schwellenindikator). Eine sich live ändernde Zahl erlaubt in
-> Kombination mit Beobachtung («Frau X hat eben abgegeben») Rückschlüsse auf die Teilnahme Einzelner.
+> **Entscheid E-09 (PO, v0.2):** Während der Laufzeit weder Zwischenergebnisse noch Teilnahmezahlen
+> noch Schwellenindikatoren – auf keinem Kanal. Eine sich live ändernde Anzeige erlaubt in Kombination
+> mit Beobachtung («Frau X hat eben abgegeben») Rückschlüsse auf Teilnahme und Antworten Einzelner.
 
 ## 3. Ablauf «Kampagne anlegen» (Assistent)
 
@@ -50,7 +50,7 @@ Entwurf ──(Prüfung bestanden)──> Geplant ──(opens_at)──> Laufen
 | Prüfung | Ergebnis |
 |---|---|
 | Befragungseinheiten mit Grössenband < k + Puffer (Standard: < 8) | **Warnung** mit Vorschlag, die Einheit mit einer Nachbareinheit zu einer gemeinsamen Befragungseinheit zusammenzulegen. |
-| Tokenzahl einer Einheit > 1.5 × Grössenband-Obergrenze | Warnung (Sybil-Risiko, T-07). |
+| Tokenzahl einer Einheit > Grössenband-Obergrenze + 10 % | Blockierend bis Freigabe Datenschutz (Sybil-Risiko, T-07, Dok. 16 §2.6). |
 | Zusatzfragen, die Personenmerkmale erfragen (Schlüsselwortprüfung: Alter, Geschlecht, Funktion …) | Blockierend, bis Datenschutzverantwortung freigibt. |
 | Registrierte Auswertungsgruppen, die mit dem Geltungsbereich überlappen | Hinweis, dass sie in die Standardfreigabe einbezogen werden. |
 
@@ -97,6 +97,17 @@ Jede Frage enthält die Option «kann ich nicht beurteilen»; Fragen dürfen üb
   Massnahmen werden nur je OE und nur als Status-Übersicht gezeigt. Die Nutzungsbedingungen
   (Anzeige beim ersten Login, zu bestätigen) halten den Zweck fest.
 
-> **Offene Entscheidung E-10:** Sollen Massnahmen für die Teammitglieder (ohne Login) über einen
-> öffentlichen, nicht erratbaren Team-Link einsehbar sein («Was haben wir aus der letzten Umfrage
-> gemacht?»)? Empfehlung: ja, Ausbaustufe 2 – stärkt Vertrauen und Rücklauf.
+## 8. Mitarbeitenden-Freigabe (E-10, MVP)
+
+> **Entscheid E-10 (PO, v0.2):** Freigabe ausgewählter aggregierter Ergebnisse und Massnahmen an
+> Mitarbeitende bereits im MVP.
+
+- Wer `RESULT_PUBLISH` besitzt, stellt aus **bereits freigegebenen** Aggregaten und Massnahmen seines
+  Bereichs eine «Mitarbeitenden-Ansicht» zusammen.
+- Zugang ohne Benutzerkonto über einen nicht erratbaren Link (128 Bit, widerrufbar, ablaufend);
+  der Link-Schlüssel steht im URL-Fragment (nicht in Server-Logs).
+- Die Ansicht ist ein eigener Auswertungskanal und läuft durch denselben Offenlegungsdienst
+  (Register-Einträge, einheitlicher Status, gleiche Genauigkeit). Sie kann nie mehr zeigen als
+  die Führungsansicht.
+- Massnahmen werden ohne Namen von Verantwortlichen gezeigt, sofern nicht ausdrücklich gewählt.
+- Jede Veröffentlichung und jeder Widerruf wird protokolliert; die Zugriffe der Mitarbeitenden nicht.

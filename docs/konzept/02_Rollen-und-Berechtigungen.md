@@ -25,6 +25,8 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 | `SYS_OPERATE` | Systemkonfiguration, Betriebsparameter, Mandanteinstellungen (ohne Ergebnisse) | Technik |
 | `ORG_READ` / `ORG_EDIT` | Struktur lesen / OE anlegen, ändern, verschieben, archivieren | Struktur |
 | `IAM_ASSIGN` | Rollen im eigenen Geltungsbereich zuweisen (nur Rollen ≤ eigene Rechte) | Berechtigung |
+| `IAM_ROLE_EDIT` | Rollen (Bündel von Katalogrechten) definieren und ändern (mandantenweit) | Berechtigung |
+| `RESULT_PUBLISH` | Ausgewählte freigegebene Aggregate und Massnahmen für Mitarbeitende freigeben (E-10) | Ergebnis |
 | `QNR_EDIT_CORE` | Kernfragen/-fragebogen bearbeiten und veröffentlichen | Fragebogen |
 | `QNR_EDIT_SUPPLEMENT` | Zusatzfragen für eine OE bearbeiten | Fragebogen |
 | `CAMPAIGN_MANAGE` | Kampagnen planen, veröffentlichen, schliessen | Umfrage |
@@ -42,11 +44,12 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 | Rolle | Rechte | Typischer Geltungsbereich |
 |---|---|---|
 | Technische Administration | `SYS_OPERATE` | Mandant (ohne Ergebnisse!) |
-| Organisationsadministration | `ORG_*`, `IAM_ASSIGN` | Wurzel-OE |
+| Organisationsadministration | `ORG_*`, `IAM_ASSIGN`, `IAM_ROLE_EDIT` | Mandant |
 | Fragebogenverantwortung Kern | `QNR_EDIT_CORE` | Wurzel-OE |
-| Kampagnenverantwortung | `CAMPAIGN_MANAGE`, `TOKEN_ISSUE`, `QNR_EDIT_SUPPLEMENT` | Bereich/Abteilung, vererbt |
-| Führungsperson | `RESULT_READ`, `RESULT_EXPORT`, `GROUP_REQUEST`, `MEASURE_*`, `QNR_EDIT_SUPPLEMENT` | eigene OE, vererbt |
-| Teamleitung | `RESULT_READ`, `MEASURE_*`, `TOKEN_ISSUE`, `QNR_EDIT_SUPPLEMENT` | eigenes Team |
+| Kampagnenverantwortung | `ORG_READ`, `CAMPAIGN_MANAGE`, `QNR_EDIT_SUPPLEMENT` | Bereich/Abteilung, vererbt |
+| Führungsperson | `ORG_READ`, `RESULT_READ`, `RESULT_EXPORT`, `RESULT_PUBLISH`, `GROUP_REQUEST`, `MEASURE_*`, `QNR_EDIT_SUPPLEMENT` | eigene OE, vererbt |
+| Teamleitung | `ORG_READ`, `RESULT_READ`, `RESULT_PUBLISH`, `MEASURE_*`, `QNR_EDIT_SUPPLEMENT` | eigenes Team |
+| Token-Verteilung | `ORG_READ`, `TOKEN_ISSUE` (ohne Ergebniszugriff, SoD-5) | Bereich/Team |
 | Datenschutzverantwortung | `GROUP_APPROVE`, `PRIVACY_CONFIG`, `AUDIT_READ` | Wurzel-OE |
 | Revision | `AUDIT_READ`, `ORG_READ` | Wurzel-OE |
 
@@ -60,11 +63,15 @@ Erzwungene **Unvereinbarkeitsregeln** (Separation of Duties), serverseitig bei j
 | SoD-2 | `PRIVACY_CONFIG` ist mit `RESULT_READ` im selben Scope unvereinbar (wer Schwellen setzt, soll nicht davon profitieren). |
 | SoD-3 | `IAM_ASSIGN` darf keine Rechte vergeben, die der Vergebende selbst nicht besitzt; Selbstzuweisung ist verboten. |
 | SoD-4 | Änderungen an Rollen mit `RESULT_*` erfordern das Vier-Augen-Prinzip (zweite Person bestätigt). |
+| SoD-5 | `TOKEN_ISSUE` ist mit `RESULT_READ`/`RESULT_EXPORT` unvereinbar, sofern sich die Geltungsbereiche überschneiden (Entscheid E-05). Mandanteinstellung `sod.tokenIssueVsResult` – Standard **aktiv**. Abweichung nur mit ausdrücklicher, protokollierter organisatorischer Freigabe (Ausnahmeverfahren ab Inkrement 3). |
 
-> **Offene Entscheidung E-05:** Soll `TOKEN_ISSUE` und `RESULT_READ` für dasselbe Team getrennt
-> werden (Schutz gegen Sybil-Angriff, siehe Dok. 06, T-07)? Empfehlung: im MVP **nicht** erzwingen
-> (praktisch kaum umsetzbar in kleinen Teams), stattdessen Transparenz der ausgegebenen Tokenzahl
-> gegenüber Teilnehmenden. Als konfigurierbare Option vorsehen.
+
+Zwei Geltungsbereiche **überschneiden sich**, wenn eine OE von beiden abgedeckt wird (unter
+Berücksichtigung der Vererbung in der Stichtagsstruktur). Mandantenweite Zuweisungen überschneiden
+sich mit allen.
+
+> **Entscheid E-05 (PO, v0.2):** Trennung von Token-Ausgabe und Ergebniszugriff bereits im MVP
+> unterstützen (SoD-5), für den produktiven Betrieb grundsätzlich aktiv.
 
 ## 5. Entscheidungslogik (IAM-05)
 
@@ -86,12 +93,14 @@ authorize(u, p, target):
   Beide Prüfungen sind unabhängig: Berechtigung beantwortet «darf diese Person das sehen?»,
   Offenlegung «darf das überhaupt irgendwer sehen?».
 
-> **Offene Entscheidung E-06:** Wird der Zugriff auf historische Kampagnen anhand der **heutigen**
-> Struktur (wer heute verantwortlich ist, sieht die Historie seiner heutigen Teams) oder anhand
-> der **damaligen** Struktur (Schnappschuss) geprüft?
-> Empfehlung: heutige Struktur **oder** damalige Struktur (Vereinigung), da die Daten aggregiert und
-> anonym sind und eine neue Führungsperson die Entwicklung ihres Bereichs verstehen muss. Der
-> Zugriff selbst ist protokolliert.
+> **Entscheid E-06 (PO, v0.2):** Historische Zugriffsrechte richten sich nach der **aktuellen
+> Verantwortung** (heutige Struktur). Abweichende Zugriffsrechte (z. B. frühere Führungsperson auf
+> ihre damaligen Teams) werden **ausdrücklich** als historische Zuweisung vergeben
+> (`role_assignment` mit Bezug auf Kampagnen-Schnappschuss; ab Inkrement 3). Historische
+> Berechnungen bleiben strukturtreu (Schnappschuss).
+
+**Mandantenweite Zuweisung:** `org_unit_id = NULL` bedeutet «gesamter Mandant» (alle Wurzeln).
+Sie wird u. a. für Rollen benötigt, die Wurzel-OE anlegen, Rollen definieren oder das Audit lesen.
 
 ## 6. Identity Provider (IAM-07)
 

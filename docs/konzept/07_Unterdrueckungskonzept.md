@@ -38,10 +38,15 @@ der Atom-Histogramme `(h_A)` der exponierten Atome.
 *Beweis:* Jede Gruppe G ∈ F ist disjunkte Vereinigung von Atomen (ein Atom liegt per Definition
 ganz in G oder ganz ausserhalb). Also `h_G = Σ_{A⊆G} h_A`. ∎
 
-**Folgerung (Schutzwirkung).** Unter der Atomregel kann ein Angreifer, der *alle* je freigegebenen
-Ergebnisse aller Benutzer kombiniert, höchstens die Antwortverteilung von Gruppen mit mindestens k
-gültigen Antworten erfahren – nie die Verteilung einer Teilmenge mit `0 < n < k`. Insbesondere ist
-kein gesperrtes Einzelergebnis durch Subtraktion rekonstruierbar (DS-04).
+**Folgerung (Schutzwirkung, präzisiert in v0.2 – siehe Dok. 16 §1).** Unter dem Angreifermodell L
+(alle Freigaben aller Benutzer und Kanäle, beliebige **lineare** Rechnung, kein Hintergrundwissen,
+keine Scheinteilnahmen, kein technischer Zugriff) ist für keine Teilmenge U mit `0 < n_U < k` deren
+Summe oder Histogramm als Linearkombination freigegebener Werte darstellbar. Insbesondere ist kein
+gesperrtes Einzelergebnis durch Subtraktion rekonstruierbar (DS-04).
+
+**Nicht** abgedeckt: ganzzahlige/possibilistische Inferenz (ein einstimmiges Atom legt alle seine
+Teilmengen offen), Kombination mehrerer Kennzahlen, probabilistische Schlüsse. Dafür gilt Regel H
+(Dok. 16 §3). Die Atomregel ist Grundlage, **nicht** umfassender Anonymitätsnachweis.
 
 **Satz 2 (Hierarchie).** Ist F *laminar* (je zwei Gruppen disjunkt oder ineinander enthalten – das
 ist bei Baumknoten der Fall), so sind die exponierten Atome genau die **Residuen**
@@ -95,18 +100,15 @@ Abteilung: R = {C}, n = 3 → kleinste freigegebene Untergruppe B wird sekundär
 n = 10 → Abteilung frei. Ergebnis: Abteilung (18) und A (8) sichtbar; B, C nicht.
 Ohne sekundäre Sperrung wäre C = Abteilung − A − B.
 
-> **Offene Entscheidung E-16 (Vorrangregel):** Sekundär gesperrt wird die *kleinste* freigegebene
-> Untergruppe (minimaler Informationsverlust, Aggregat-Vorrang). Alternative «Team-Vorrang»
-> (übergeordneten Knoten sperren) verschiebt das Problem nur nach oben und würde im Extremfall die
-> Gesamtorganisation sperren. Empfehlung: Aggregat-Vorrang + Planungswarnung (Dok. 03 §4), damit
-> Kleinstteams vorab zusammengelegt werden.
+> **Entscheid E-16 (PO, v0.2):** Aggregat-Vorrang ist Standard. Die Vorrangregel ist konfigurierbar
+> (Aggregat-Vorrang | Team-Vorrang) und wird bei Veröffentlichung der Kampagne eingefroren.
+> Bei Team-Vorrang wird statt der kleinsten Untergruppe der Knoten x selbst nicht freigegeben; das
+> Residuum wandert zum Elternknoten (dort gleiche Prüfung). Planungswarnung bleibt (Dok. 03 §4).
 
-> **Offene Entscheidung E-17 (Sperrmuster je Frage oder einheitlich):** Algorithmus A je Frage
-> liefert maximale Information, aber ggf. unterschiedliche Sperrmuster pro Frage (verwirrend).
-> Variante «einheitlich»: Algorithmus einmal mit `n_s^min = min_q n_{s,q}` über alle Kernfragen
-> ausführen – konservativ korrekt (jede Frage hat ≥ dieses n), verständlicher, aber eine Frage mit
-> vielen «nicht beurteilbar» kann ein Team ganz sperren. Empfehlung: **einheitlich für Kernfragen,
-> je Frage für Zusatzfragen**.
+> **Entscheid E-17 (PO, v0.2):** Sperrung grundsätzlich **je Frage**. Unvollständige Kategorien und
+> eingeschränkte Vergleichbarkeit werden transparent gekennzeichnet. Hinweis: Wegen je Frage
+> unterschiedlicher Sperrmuster ist ergebnisabhängige Sperrung besonders leckanfällig; deshalb
+> setzt Regel H primär auf ergebnisunabhängige Ausweisungsstufen (Dok. 16 §3).
 
 ## 4. Algorithmus B – Prüfung einer zusätzlichen Gruppe (frei, registriert oder umgeschlüsselt)
 
@@ -123,8 +125,11 @@ pruefe_gruppe(G, q, F, k):
 - Änderungen am Register einer Kampagne werden serialisiert (DB-Advisory-Lock je Kampagne).
 - Bereits freigegebene Gruppen werden **nie** nachträglich gesperrt (wären ohnehin schon bekannt);
   deshalb wird die neue Gruppe abgelehnt, nicht eine alte entzogen.
-- **Freie Gruppen** (ORG-07/REP-03) müssen als `analysis_group` beantragt und von der
-  Datenschutzverantwortung genehmigt werden (E-21, Empfehlung). Vor Kampagnenabschluss registrierte
+- **Freie Gruppen** (ORG-07/REP-03) sind **MVP-Bestandteil** (Review v0.1). Sie werden als
+  `analysis_group` beantragt, von der Datenschutzverantwortung genehmigt (E-21, entschieden) und
+  können als **gespeicherte, wiederkehrende Gruppen** in jeder Kampagne erneut – jeweils einzeln –
+  geprüft werden. Teams aus verschiedenen OE desselben Mandanten sind zulässig, sofern der
+  Antragsteller für alle Teams `RESULT_READ` besitzt. Vor Kampagnenabschluss registrierte
   Gruppen werden in die Standardfreigabe einbezogen und haben dadurch bessere Chancen.
 - **Umgeschlüsselte Sichten** (REP-11): Jede durch die heutige Struktur neu entstehende Gruppe einer
   alten Kampagne wird mit Algorithmus B gegen das Register **dieser alten Kampagne** geprüft.
@@ -148,14 +153,12 @@ pruefe_gruppe(G, q, F, k):
 nur für künftige Kampagnen – sonst könnte Herabsetzen nachträglich Ergebnisse freilegen, und
 Heraufsetzen könnte bereits Bekanntes nicht mehr zurückholen.
 
-> **Offene Entscheidung E-18:** Darf k unter 5 gesetzt werden? Empfehlung: nein (harte Untergrenze 5),
-> nur Erhöhung. DS-01 verlangt Konfigurierbarkeit, nicht beliebige Absenkung.
+> **Entscheid E-18 (PO, v0.2):** Harte Untergrenze k = 5, höhere Werte konfigurierbar, je Kampagne eingefroren.
 
-> **Offene Entscheidung E-19:** Einstimmigkeitsschutz (Sperrung, wenn alle Antworten einer Gruppe
-> gleich sind und n < k_dist). Problem: Eine solche Sperrung müsste als primäre Sperrung in
-> Algorithmus A/B einfliessen, sonst ist sie per Subtraktion umgehbar, und sie würde gerade
-> eindeutig positive Ergebnisse unterdrücken. Empfehlung: **nicht** im MVP; als Restrisiko R-03
-> dokumentieren und den Teilnehmenden transparent machen.
+> **E-19 (v0.2):** Einstimmigkeitsschutz wird im MVP berücksichtigt. Vorschlag zur Freigabe:
+> **Regel H1–H6** in [Dokument 16 §3](16_Vertiefte-Offenlegungsanalyse.md) (Ausweisungsstufen,
+> zwei Atomregeln, Kappung, ganzzahlige Ableitungsprüfung, einheitlicher Status, Teilnahmezahlen
+> nur für freigegebene Gruppen). Z-2 und Z-7 werden durch H1/H6 ersetzt.
 
 > **Entscheidung E-20 (Empfehlung):** Kein Differential-Privacy-Rauschen im MVP. Begründung: Bei
 > Teams von 5–15 Personen zerstört kalibriertes Rauschen die Aussagekraft und ist schwer
@@ -163,15 +166,17 @@ Heraufsetzen könnte bereits Bekanntes nicht mehr zurückholen.
 
 ## 6. Darstellung unterdrückter Ergebnisse (DS-07)
 
+**Geändert in v0.2 (Dok. 16 §2.4):** Es gibt nach aussen **einen einheitlichen Status** ohne Sperrgrund.
+
 | Fall | Anzeige | Tooltip |
 |---|---|---|
-| Primär gesperrt | `—` mit Schraffur, Text «nicht ausgewiesen» | «Weniger als k gültige Antworten.» |
-| Sekundär gesperrt | `—` mit Schraffur, Text «nicht ausgewiesen» | «Zum Schutz anderer Ergebnisse nicht ausgewiesen.» |
-| Gruppe abgelehnt | Hinweis im Gruppen-Dialog | «Diese Zusammenstellung würde Rückschlüsse auf kleine Teilgruppen erlauben.» |
+| Gesperrt (beliebiger Grund: n < k, sekundär, Regel H4) | `—` mit Schraffur, «nicht ausgewiesen» | «Aus Datenschutzgründen nicht ausgewiesen.» |
+| Gruppe abgelehnt | einheitlicher Hinweis | «Diese Auswertung kann aus Datenschutzgründen nicht ausgewiesen werden.» |
 | Kategorie unvollständig | `(—)` | «Mindestens eine Frage dieser Kategorie ist nicht ausgewiesen.» |
 | Gleichgewichtung eingeschränkt | Wert mit Fussnote | «gleichgewichtet über 7 von 9 Teams» |
 
-Exporte enthalten dieselben Markierungen als eigene Spalte `status` (`frei`, `primaer`, `sekundaer`).
+Exporte enthalten die Spalte `status` mit nur zwei Werten (`ausgewiesen`, `nicht_ausgewiesen`).
+Der interne Grund wird ausschliesslich im Datenschutz-Protokoll geführt.
 
 ## 7. Nachweisbarkeit (DS-10)
 
