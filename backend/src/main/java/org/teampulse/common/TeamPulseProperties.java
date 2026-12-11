@@ -15,7 +15,13 @@ public record TeamPulseProperties(
         Bootstrap bootstrap,
         DevSeed devSeed) {
 
-    public record Security(String issuer, String jwkSetUri, String audience) {
+    /**
+     * @param linkValidityDays Frist (Tage), innerhalb der ein vorab erfasstes Konto erstmals gebunden werden muss (B-002).
+     */
+    public record Security(String issuer, String jwkSetUri, String audience, Integer linkValidityDays) {
+        public int linkValidityDaysOrDefault() {
+            return linkValidityDays == null || linkValidityDays < 1 ? 14 : linkValidityDays;
+        }
     }
 
     /** Erster administrativer Benutzer (nur wenn noch keine Organisationsadministration existiert). */

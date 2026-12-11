@@ -37,9 +37,13 @@ public class IamController {
     public record PermissionDto(String key, String domain, String description) {
     }
 
-    public record UserDto(UUID id, String username, String displayName, String email, String status, boolean linked) {
-        static UserDto of(IamRepository.UserRow r) {
-            return new UserDto(r.id(), r.username(), r.displayName(), r.email(), r.status(), r.subject() != null);
+    /** E-Mail nur für Personen, die das Konto verwalten dürfen (B-001). */
+    public record UserDto(UUID id, String username, String displayName, String email, String status, boolean linked,
+                          boolean manageable) {
+        static UserDto of(IamService.UserView v) {
+            var r = v.row();
+            return new UserDto(r.id(), r.username(), r.displayName(), v.manageable() ? r.email() : null, r.status(),
+                    r.subject() != null, v.manageable());
         }
     }
 
@@ -89,6 +93,11 @@ public class IamController {
     @GetMapping("/users")
     public List<UserDto> users() {
         return iam.listUsers().stream().map(UserDto::of).toList();
+    }
+
+    @GetMapping("/users/lookup")
+    public UserDto lookupUser(@RequestParam String username) {
+        return UserDto.of(iam.lookupUser(username));
     }
 
     @PostMapping("/users")

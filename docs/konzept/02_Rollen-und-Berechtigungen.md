@@ -53,6 +53,15 @@ user_account ──< role_assignment >── role ──< role_permission >─�
 | Datenschutzverantwortung | `GROUP_APPROVE`, `PRIVACY_CONFIG`, `AUDIT_READ` | Wurzel-OE |
 | Revision | `AUDIT_READ`, `ORG_READ` | Wurzel-OE |
 
+## 3a. Globale Benutzerkonten und bereichsbezogene Verwaltung (Nachbesserung B-001)
+
+Konten sind mandantenweit eindeutig; Rechte entstehen nur über bereichsbezogene Zuweisungen. Eine Person mit
+`IAM_ASSIGN` **sieht** ein Konto nur, wenn mindestens eine wirksame Zuweisung in ihrem Bereich liegt, und **verwaltet**
+es (ändern, deaktivieren, E-Mail einsehen) nur, wenn alle wirksamen Zuweisungen in ihrem Bereich liegen oder sie es
+erfasst hat und es noch keine Zuweisung hat; mandantenweites `IAM_ASSIGN` sieht und verwaltet alle Konten. Konten
+anderer Bereiche werden nur über den exakten Benutzernamen gefunden (für Zuweisungen im eigenen Bereich).
+Einzelheiten und Begründung: [ADR-0008](../adr/0008-kontosichtbarkeit-kontobindung-pruefabdeckung.md).
+
 ## 4. Trennung technische Administration / Ergebniszugriff (IAM-06)
 
 Erzwungene **Unvereinbarkeitsregeln** (Separation of Duties), serverseitig bei jeder Zuweisung geprüft:

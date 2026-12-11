@@ -145,3 +145,19 @@ test('Technische Administration hat keinen fachlichen Zugriff', async ({ page })
   expect(status).toBe(403);
   await shot(page, '13-technik-ohne-fachzugriff');
 });
+
+test('B-001: Bereichsadministration sieht und verwaltet nur Konten ihres Bereichs', async ({ page }) => {
+  await login(page, 'orgadmin.entwicklung');
+  await page.getByRole('link', { name: 'Benutzer & Berechtigungen' }).click();
+  await expect(page.getByRole('button', { name: /Führung VS Zahlungsverkehr/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Token-Verteilung Betrieb/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Technische Administration/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Datenschutzverantwortung/ })).toHaveCount(0);
+  // Fremdes Konto nur über exakten Benutzernamen, sichtbar aber nicht verwaltbar
+  await page.getByPlaceholder('benutzername').fill('tokenverteilung.betrieb');
+  await page.getByRole('button', { name: 'Suchen', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Token-Verteilung Betrieb/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Deaktivieren' })).toHaveCount(0);
+  await expect(page.getByText(/ausserhalb Ihres Bereichs/)).toBeVisible();
+  await shot(page, '14-bereichsadmin-fremdes-konto');
+});

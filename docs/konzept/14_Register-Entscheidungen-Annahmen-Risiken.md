@@ -34,7 +34,8 @@ PO-Entscheid ausstehend; **offen** = noch zu klären.
 | E-25 | Repository | ursprünglich privat; **geändert 2026-12-11 durch PO:** Repository öffentlich auf GitHub. Keine Lizenz vergeben – Nutzungsrechte bis zur Klärung (O-07) vorbehalten | entschieden (geändert) | 13 |
 | E-26 | Schutz gegen DB-/WAL-/Backup-Zugriff | **Variante B** verschlüsselter Eingangspuffer, Verbuchung nach Abschluss (berührt E-01 formal) | vorgeschlagen | 16 §2.7 |
 | E-27 | Register nach Restore | externes Freigabe-Journal, Sperrmodus, Rehydrierung | vorgeschlagen | 16 §4 |
-| E-28 | Benutzerverknüpfung | Vorab-Erfassung administrativer Benutzer über Benutzername; Bindung an (`issuer`, `sub`) beim ersten Login, danach unveränderlich | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0004 |
+| E-28 | Benutzerverknüpfung | Vorab-Erfassung über Benutzername; Erstbindung an (`issuer`, `sub`) nur für aktive Konten innerhalb der Bindungsfrist (Standard 14 Tage), bei erfasster E-Mail nur mit verifizierter, gleicher Adresse; atomar; danach unveränderlich | vorgeschlagen (umgesetzt, nachgebessert B-002) | ADR-0004, ADR-0008 |
+| E-30 | Sichtbarkeit globaler Konten | Sehen nur bei Zuweisung im eigenen Bereich, Verwalten nur bei vollständiger Zuständigkeit, fremde Konten nur per exaktem Benutzernamen | vorgeschlagen (umgesetzt, B-001) | ADR-0008 |
 | E-29 | Zeitliche Gültigkeit von Strukturänderungen | Änderungen nur am Ende der Zeitachse (keine rückwirkenden Einfügungen); gleicher Stichtag ersetzt die Version des Tages, Vorher-Zustand im Audit | vorgeschlagen (Inkrement 1 umgesetzt) | ADR-0003 |
 
 ## 2. Offene Punkte

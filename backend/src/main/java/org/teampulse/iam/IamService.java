@@ -7,7 +7,12 @@ import org.teampulse.audit.AuditService;
 import org.teampulse.common.AccessDeniedProblem;
 import org.teampulse.common.DomainException;
 import org.teampulse.common.StructureSnapshot;
+import org.teampulse.common.TeamPulseProperties;
 import org.teampulse.common.TenantContext;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -37,12 +42,17 @@ public class IamService {
     private final AuthorizationService authz;
     private final AuditService audit;
     private final TenantContext tenant;
+    private final TeamPulseProperties props;
+    private final Clock clock;
 
-    public IamService(IamRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant) {
+    public IamService(IamRepository repo, AuthorizationService authz, AuditService audit, TenantContext tenant,
+                      TeamPulseProperties props, Clock clock) {
         this.repo = repo;
         this.authz = authz;
         this.audit = audit;
         this.tenant = tenant;
+        this.props = props;
+        this.clock = clock;
     }
 
     private Actor actor() {
@@ -55,14 +65,87 @@ public class IamService {
     }
 
     // ---------------- Benutzer ----------------
+    //
+    // Berechtigungsmodell für globale Konten (B-001, Dok. 02 §3a):
+    // - Konten sind mandantenweit eindeutig; Rechte entstehen nur über bereichsbezogene Zuweisungen.
+    // - SICHTBAR ist ein Konto für eine vergebende Person, wenn sie mandantenweites IAM_ASSIGN hat, wenn sie das
+    //   Konto VERWALTET, oder wenn mindestens eine wirksame Zuweisung des Kontos in ihrem IAM_ASSIGN-Bereich liegt.
+    // - VERWALTEN (Name, E-Mail, Status ändern; E-Mail einsehen) darf sie ein Konto nur, wenn sie mandantenweites
+    //   IAM_ASSIGN hat oder ALLE wirksamen Zuweisungen des Kontos in ihrem Bereich liegen (bei vererbten Zuweisungen
+    //   inkl. Teilbaum). Ein Konto ohne wirksame Zuweisung verwaltet nur, wer es erfasst hat (oder mandantenweit).
+    // - Für bereichsbezogene Zuweisungen an bestehende Konten anderer Bereiche dient die Suche per exaktem
+    //   Benutzernamen (keine Auflistung fremder Konten).
 
-    public List<IamRepository.UserRow> listUsers() {
+    public record UserView(IamRepository.UserRow row, boolean manageable) {
+    }
+
+    private record AccessContext(boolean tenantWide, List<Grant> myGrants, StructureSnapshot snapshot,
+                                 Map<UUID, List<IamRepository.AssignmentRow>> assignmentsByUser, UUID me,
+                                 LocalDate today) {
+    }
+
+    private AccessContext accessContext() {
+        LocalDate today = authz.today();
+        Map<UUID, List<IamRepository.AssignmentRow>> byUser = new HashMap<>();
+        for (var a : repo.listAssignments(tenant.tenantId())) {
+            boolean effective = a.revokedAt() == null && (a.validTo() == null || a.validTo().isAfter(today));
+            if (effective) {
+                byUser.computeIfAbsent(a.userId(), k -> new ArrayList<>()).add(a);
+            }
+        }
+        return new AccessContext(authz.holdsTenantWide(Permission.IAM_ASSIGN), authz.currentGrants(),
+                authz.todaySnapshot(), byUser, authz.currentUser().id(), today);
+    }
+
+    private boolean coversAssignment(AccessContext c, IamRepository.AssignmentRow a) {
+        if (a.orgUnitId() == null) {
+            return c.tenantWide();
+        }
+        return c.myGrants().stream().anyMatch(g -> g.validOn(c.today()) && g.permissions().contains(Permission.IAM_ASSIGN)
+                && (a.includeDescendants() ? GrantEvaluator.coversSubtree(g, a.orgUnitId(), c.snapshot())
+                : GrantEvaluator.covers(g, a.orgUnitId(), c.snapshot())));
+    }
+
+    private boolean manageable(AccessContext c, IamRepository.UserRow u) {
+        if (c.tenantWide()) {
+            return true;
+        }
+        var assignments = c.assignmentsByUser().getOrDefault(u.id(), List.of());
+        if (assignments.isEmpty()) {
+            return c.me().equals(u.createdBy());
+        }
+        return assignments.stream().allMatch(a -> coversAssignment(c, a));
+    }
+
+    private boolean visible(AccessContext c, IamRepository.UserRow u) {
+        if (c.tenantWide() || manageable(c, u)) {
+            return true;
+        }
+        return c.assignmentsByUser().getOrDefault(u.id(), List.of()).stream()
+                .anyMatch(a -> a.orgUnitId() != null && authz.allowsIn(Permission.IAM_ASSIGN, a.orgUnitId(), c.snapshot()));
+    }
+
+    /** Konten im eigenen Verwaltungs- bzw. Zuweisungsbereich (B-001). */
+    public List<UserView> listUsers() {
         authz.requireAnywhere(Permission.IAM_ASSIGN);
-        return repo.listUsers(tenant.tenantId());
+        AccessContext c = accessContext();
+        return repo.listUsers(tenant.tenantId()).stream()
+                .filter(u -> visible(c, u))
+                .map(u -> new UserView(u, manageable(c, u)))
+                .toList();
+    }
+
+    /** Suche per exaktem Benutzernamen, um bestehende Konten bereichsbezogen zuweisen zu können (B-001 Ziff. 4). */
+    public UserView lookupUser(String username) {
+        authz.requireAnywhere(Permission.IAM_ASSIGN);
+        String u = username == null ? "" : username.trim().toLowerCase();
+        var row = repo.findUserByUsername(tenant.tenantId(), u)
+                .orElseThrow(() -> DomainException.notFound("Benutzer"));
+        return new UserView(row, manageable(accessContext(), row));
     }
 
     @Transactional
-    public IamRepository.UserRow createUser(String username, String displayName, String email) {
+    public UserView createUser(String username, String displayName, String email) {
         authz.requireAnywhere(Permission.IAM_ASSIGN);
         String u = username == null ? "" : username.trim().toLowerCase();
         if (!USERNAME.matcher(u).matches()) {
@@ -76,28 +159,50 @@ public class IamService {
             throw DomainException.conflict("USERNAME_TAKEN", "Benutzername ist bereits vergeben.");
         }
         UUID id = UUID.randomUUID();
-        repo.insertUser(tenant.tenantId(), id, u, displayName.trim(), blankToNull(email));
+        Instant deadline = linkDeadline();
+        repo.insertUser(tenant.tenantId(), id, u, displayName.trim(), blankToNull(email), authz.currentUser().id(), deadline);
         audit.record(tenant.tenantId(), actor(), "USER_CREATED", "user_account", id,
-                mapOf("username", u, "displayName", displayName.trim()));
-        return repo.findUser(tenant.tenantId(), id).orElseThrow();
+                mapOf("username", u, "displayName", displayName.trim(), "linkExpiresAt", deadline.toString()));
+        return new UserView(repo.findUser(tenant.tenantId(), id).orElseThrow(), true);
     }
 
     @Transactional
-    public IamRepository.UserRow updateUser(UUID id, String displayName, String email, String status) {
+    public UserView updateUser(UUID id, String displayName, String email, String status) {
         authz.requireAnywhere(Permission.IAM_ASSIGN);
-        var before = repo.findUser(tenant.tenantId(), id).orElseThrow(() -> DomainException.notFound("Benutzer"));
+        var before = repo.findUser(tenant.tenantId(), id).orElse(null);
+        AccessContext c = accessContext();
+        if (before == null) {
+            // Keine Existenzauskunft an eingeschränkte Personen
+            if (!c.tenantWide()) throw new AccessDeniedProblem();
+            throw DomainException.notFound("Benutzer");
+        }
+        if (!manageable(c, before)) {
+            throw new AccessDeniedProblem();
+        }
         if (!"ACTIVE".equals(status) && !"DISABLED".equals(status)) {
             throw DomainException.invalid("STATUS_INVALID", "Status muss ACTIVE oder DISABLED sein.");
         }
-        if (id.equals(authz.currentUser().id()) && "DISABLED".equals(status)) {
+        if (id.equals(c.me()) && "DISABLED".equals(status)) {
             throw DomainException.conflict("SELF_DISABLE", "Das eigene Konto kann nicht deaktiviert werden.");
         }
         String dn = displayName == null || displayName.isBlank() ? before.displayName() : displayName.trim();
         repo.updateUser(tenant.tenantId(), id, dn, blankToNull(email), status);
+        String renewed = null;
+        if (before.subject() == null && "ACTIVE".equals(status)) {
+            // Erneute Freigabe eines noch nicht gebundenen Kontos setzt die Bindungsfrist neu (B-002).
+            Instant deadline = linkDeadline();
+            repo.renewLinkDeadline(tenant.tenantId(), id, deadline);
+            renewed = deadline.toString();
+        }
         audit.record(tenant.tenantId(), actor(), "USER_UPDATED", "user_account", id,
                 mapOf("before", mapOf("displayName", before.displayName(), "email", before.email(), "status", before.status()),
-                        "after", mapOf("displayName", dn, "email", blankToNull(email), "status", status)));
-        return repo.findUser(tenant.tenantId(), id).orElseThrow();
+                        "after", mapOf("displayName", dn, "email", blankToNull(email), "status", status),
+                        "linkExpiresAt", renewed));
+        return new UserView(repo.findUser(tenant.tenantId(), id).orElseThrow(), true);
+    }
+
+    private Instant linkDeadline() {
+        return Instant.now(clock).plus(Duration.ofDays(props.security().linkValidityDaysOrDefault()));
     }
 
     // ---------------- Rollen ----------------
@@ -256,7 +361,12 @@ public class IamService {
             authz.requireTenantWide(Permission.IAM_ASSIGN);
             throw DomainException.notFound("Zuweisung");
         }
-        authz.require(Permission.IAM_ASSIGN, a.orgUnitId());
+        // Gleiche Abdeckung wie bei der Vergabe: vererbte Zuweisungen nur mit Recht auf dem ganzen Teilbaum (B-003).
+        if (a.includeDescendants() && a.orgUnitId() != null) {
+            authz.requireSubtree(Permission.IAM_ASSIGN, a.orgUnitId());
+        } else {
+            authz.require(Permission.IAM_ASSIGN, a.orgUnitId());
+        }
         if (a.revokedAt() != null) {
             throw DomainException.conflict("ALREADY_REVOKED", "Zuweisung ist bereits widerrufen.");
         }

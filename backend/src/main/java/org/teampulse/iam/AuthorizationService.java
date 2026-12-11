@@ -75,6 +75,20 @@ public class AuthorizationService {
         }
     }
 
+    /**
+     * Recht p auf der Einheit und auf <b>allen</b> ihren heutigen Nachfahren erforderlich – für Operationen,
+     * die einen ganzen Teilbaum betreffen (z. B. Verschieben, B-003).
+     */
+    public void requireSubtree(Permission p, UUID unit) {
+        require(p, unit);
+        StructureSnapshot s = todaySnapshot();
+        for (UUID u : s.descendantsOrSelf(unit)) {
+            if (!GrantEvaluator.allows(currentGrants(), p, u, s)) {
+                throw new AccessDeniedProblem();
+            }
+        }
+    }
+
     public void requireTenantWide(Permission p) {
         require(p, null);
     }

@@ -13,8 +13,17 @@ export function UsersPage({ me }: { me: Me }) {
   const [filter, setFilter] = useState('');
   const [creating, setCreating] = useState(false);
 
-  const list = (users.data ?? []).filter((u) => `${u.displayName} ${u.username}`.toLowerCase().includes(filter.toLowerCase()));
-  const user = users.data?.find((u) => u.id === selected) ?? null;
+  const [found, setFound] = useState<User[]>([]);
+  const all = [...(users.data ?? []), ...found.filter((f) => !(users.data ?? []).some((u) => u.id === f.id))];
+  const list = all.filter((u) => `${u.displayName} ${u.username}`.toLowerCase().includes(filter.toLowerCase()));
+  const user = all.find((u) => u.id === selected) ?? null;
+  const [lookup, setLookup] = useState('');
+  const search = useSubmit(async () => {
+    const u = await api.get<User>(`/api/iam/users/lookup?username=${encodeURIComponent(lookup.trim().toLowerCase())}`);
+    setFound((f) => [...f.filter((x) => x.id !== u.id), u]);
+    setSelected(u.id);
+    setLookup('');
+  });
 
   return (
     <div className="page">
@@ -52,6 +61,13 @@ export function UsersPage({ me }: { me: Me }) {
               </li>
             ))}
           </ul>
+          <form className="lookup" onSubmit={search.submit}>
+            <Field label="Bestehendes Konto eines anderen Bereichs" hint="Exakter Benutzername – fremde Konten werden nicht aufgelistet.">
+              <input value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="benutzername" />
+            </Field>
+            <button className="btn" disabled={search.busy || !lookup.trim()}>Suchen</button>
+          </form>
+          {search.error && <Notice kind="error">{search.error.includes('nicht gefunden') ? 'Kein Konto mit diesem Benutzernamen.' : search.error}</Notice>}
         </Panel>
         <div className="detail-col">
           {user ? (
@@ -105,7 +121,7 @@ function UserDetail({ user, me, roles, units, onChanged }: { user: User; me: Me;
       <Panel
         title={user.displayName}
         actions={
-          !isMe && (
+          !isMe && user.manageable && (
             <button className={`btn ${user.status === 'ACTIVE' ? 'btn-danger' : ''}`} onClick={() => toggleStatus.submit()} disabled={toggleStatus.busy}>
               {user.status === 'ACTIVE' ? 'Deaktivieren' : 'Aktivieren'}
             </button>
@@ -120,6 +136,7 @@ function UserDetail({ user, me, roles, units, onChanged }: { user: User; me: Me;
           <dt>Identität</dt>
           <dd>{user.linked ? 'mit Identity Provider verknüpft' : 'wird beim ersten Login verknüpft'}</dd>
         </dl>
+        {!user.manageable && <p className="hint">Dieses Konto hat auch Zuweisungen ausserhalb Ihres Bereichs und wird dort bzw. mandantenweit verwaltet. Sie können Rollen nur in Ihrem Bereich zuweisen.</p>}
         {toggleStatus.error && <Notice kind="error">{toggleStatus.error}</Notice>}
       </Panel>
       <Panel

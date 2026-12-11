@@ -50,6 +50,8 @@ teampulse:
     # Schlüsselabruf über das interne Netz
     jwk-set-uri: ${TP_OIDC_JWKS_URI:http://localhost:8480/auth/realms/teampulse/protocol/openid-connect/certs}
     audience: ${TP_OIDC_AUDIENCE:teampulse-api}
+    # Frist für die Erstbindung vorab erfasster Konten (B-002)
+    link-validity-days: ${TP_LINK_VALIDITY_DAYS:14}
   bootstrap:
     admin-username: ${TP_BOOTSTRAP_ADMIN:}
     admin-display-name: ${TP_BOOTSTRAP_ADMIN_NAME:Organisationsadministration}

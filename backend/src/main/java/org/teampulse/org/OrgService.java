@@ -158,7 +158,8 @@ public class OrgService {
 
     @Transactional
     public OrgRepository.VersionRow move(UUID unitId, UUID newParentId, LocalDate effectiveDate, String reason) {
-        authz.require(Permission.ORG_EDIT, unitId);
+        // Verschieben betrifft den ganzen Teilbaum ⇒ Recht auf allen Nachfahren nötig (B-003)
+        authz.requireSubtree(Permission.ORG_EDIT, unitId);
         authz.require(Permission.ORG_EDIT, newParentId); // null = Wurzel ⇒ mandantenweites Recht nötig
         requireExisting(newParentId);
         if (unitId.equals(newParentId)) {

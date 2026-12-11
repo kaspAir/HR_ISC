@@ -68,6 +68,51 @@ class ArchitectureTest {
                 .check(classes);
     }
 
+    /** B-003: Nur @RestController-Klassen werden vom Default-Deny-Aspekt erfasst. */
+    @Test
+    void requestMappingsNurInRestControllern() {
+        com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods()
+                .that().areAnnotatedWith(org.springframework.web.bind.annotation.GetMapping.class)
+                .or().areAnnotatedWith(org.springframework.web.bind.annotation.PostMapping.class)
+                .or().areAnnotatedWith(org.springframework.web.bind.annotation.PutMapping.class)
+                .or().areAnnotatedWith(org.springframework.web.bind.annotation.DeleteMapping.class)
+                .or().areAnnotatedWith(org.springframework.web.bind.annotation.PatchMapping.class)
+                .or().areAnnotatedWith(org.springframework.web.bind.annotation.RequestMapping.class)
+                .should().beDeclaredInClassesThat().areAnnotatedWith(RestController.class)
+                .check(classes);
+    }
+
+    /**
+     * B-001/B-003: Prüfungen ohne konkreten Zielbereich (requireAnywhere, coveredUnits, authenticatedOnly) sind
+     * nur dort zulässig, wo das Ergebnis anschliessend bereichsbezogen gefiltert wird oder es sich um
+     * mandantenweite Konfiguration ohne Bereichsbezug handelt. Jede neue Verwendung muss hier begründet werden.
+     */
+    @Test
+    void bereichsunabhaengigePruefungenNurAnFreigegebenenStellen() {
+        java.util.Set<String> allowed = java.util.Set.of(
+                "OrgService.listTypes",          // Typen = Mandantenkonfiguration
+                "OrgService.structureAt",        // Ergebnis wird per coveredUnits gefiltert
+                "IamController.permissions",     // statischer Rechtekatalog
+                "IamService.listRoles",          // Rollen = Mandantenkonfiguration
+                "IamService.listUsers",          // gefiltert nach Sichtbarkeit (B-001)
+                "IamService.lookupUser",         // exakte Suche, Minimalangaben
+                "IamService.createUser",         // Neuanlage; verwaltet anschliessend nur die erfassende Person
+                "IamService.updateUser",         // danach Verwaltungsprüfung je Konto (B-001)
+                "IamService.listAssignments",    // gefiltert nach IAM_ASSIGN-Bereich
+                "MeController.me");              // nur eigene Angaben
+        java.util.Set<String> found = new java.util.TreeSet<>();
+        for (var c : classes) {
+            for (var call : c.getMethodCallsFromSelf()) {
+                String target = call.getTarget().getOwner().getSimpleName() + "." + call.getTarget().getName();
+                if (target.equals("AuthorizationService.requireAnywhere") || target.equals("AuthorizationService.coveredUnits")
+                        || target.equals("AuthorizationService.authenticatedOnly")) {
+                    found.add(call.getOrigin().getOwner().getSimpleName() + "." + call.getOrigin().getName());
+                }
+            }
+        }
+        assertThat(allowed).containsAll(found);
+    }
+
     @Test
     void auditKernHaengtNichtVonIamAb() {
         noClasses().that().resideInAPackage("org.teampulse.audit").and().areNotAnnotatedWith(RestController.class)

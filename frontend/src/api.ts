@@ -96,6 +96,8 @@ export interface User {
   email: string | null;
   status: 'ACTIVE' | 'DISABLED';
   linked: boolean;
+  /** Darf die angemeldete Person dieses Konto ändern/deaktivieren? (serverseitig bestimmt) */
+  manageable: boolean;
 }
 
 export interface Role {

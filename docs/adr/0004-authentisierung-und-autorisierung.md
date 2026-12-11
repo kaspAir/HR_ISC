@@ -24,6 +24,10 @@
    - Ein Bericht zeigt Unvereinbarkeiten, die nachträglich entstanden sind, etwa durch Strukturänderungen oder eine deaktivierte Einstellung.
 6. **Bootstrap:** Solange niemand die Rolle `ORG_ADMIN` hält, erhält der konfigurierte Benutzer mandantenweit `ORG_ADMIN` und `AUDITOR`.
 
+> **Nachtrag (Review Inkrement 1):** Die Erstbindung (Ziff. 3) wurde abgesichert (aktiv, Bindungsfrist,
+> verifizierte E-Mail, atomare Bindung), und die Grenzen des Aspekts (Ziff. 4) sind in
+> [ADR-0008](0008-kontosichtbarkeit-kontobindung-pruefabdeckung.md) dokumentiert.
+
 ## Alternativen
 
 - **Backend-for-Frontend** (Session-Cookie, Token nur serverseitig): höherer Schutz gegen Token-Diebstahl per XSS, aber mehr Komplexität (CSRF, Sessions). Vor der Produktivsetzung neu zu bewerten (offener Punkt).

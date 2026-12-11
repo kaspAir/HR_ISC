@@ -174,3 +174,4 @@ input:disabled { background: var(--line-2); color: var(--muted); }
   .page-head { flex-direction: column; align-items: stretch; }
   .row { flex-direction: column; }
 }
+.lookup { display: flex; gap: 8px; align-items: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); }

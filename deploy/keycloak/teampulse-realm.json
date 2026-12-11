@@ -217,5 +217,8 @@
         }
       ]
     }
-  ]
+  ],
+  "editUsernameAllowed": false,
+  "registrationEmailAsUsername": false,
+  "duplicateEmailsAllowed": false
 }
