@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: teampulse
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # Laufzeitrolle mit eingeschränkten Rechten (nur DML, kein DDL)
+    url: ${TP_DB_URL:jdbc:postgresql://localhost:5432/teampulse}
+    username: ${TP_DB_APP_USER:tp_app}
+    password: ${TP_DB_APP_PASSWORD:}
+  flyway:
+    # Migrationen laufen mit der Eigentümerrolle
+    user: ${TP_DB_OWNER_USER:tp_owner}
+    password: ${TP_DB_OWNER_PASSWORD:}
+    placeholders:
+      appRole: ${TP_DB_APP_USER:tp_app}
+      schema: public
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: 8081
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    org.teampulse: INFO
+
+teampulse:
+  version: ${TP_VERSION:dev}
+  tenant-id: 00000000-0000-0000-0000-000000000001
+  security:
+    # Aussteller, wie er im Token steht (externe URL des IdP)
+    issuer: ${TP_OIDC_ISSUER:http://localhost:8480/auth/realms/teampulse}
+    # Schlüsselabruf über das interne Netz
+    jwk-set-uri: ${TP_OIDC_JWKS_URI:http://localhost:8480/auth/realms/teampulse/protocol/openid-connect/certs}
+    audience: ${TP_OIDC_AUDIENCE:teampulse-api}
+  bootstrap:
+    admin-username: ${TP_BOOTSTRAP_ADMIN:}
+    admin-display-name: ${TP_BOOTSTRAP_ADMIN_NAME:Organisationsadministration}
+  dev-seed:
+    file: ${TP_DEV_SEED_FILE:}

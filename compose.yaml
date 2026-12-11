@@ -1,0 +1,89 @@
+# TeamPulse – lokale Entwicklungs- und Testumgebung (E-23). Nicht für den Produktivbetrieb.
+# Start:  tools/setup-env.(ps1|sh)  →  docker compose up -d --build  →  http://localhost:8480
+name: teampulse
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env fehlt – tools/setup-env ausführen}
+      TP_DB_OWNER_PASSWORD: ${TP_DB_OWNER_PASSWORD:?}
+      TP_DB_APP_PASSWORD: ${TP_DB_APP_PASSWORD:?}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./deploy/postgres/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d teampulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: kcadmin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?}
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: ${TP_PUBLIC_URL:-http://localhost:8480}/auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      # Platzhalter in der Realm-Datei
+      TP_PUBLIC_URL: ${TP_PUBLIC_URL:-http://localhost:8480}
+      TP_DEV_USER_PASSWORD: ${TP_DEV_USER_PASSWORD:?}
+    volumes:
+      - ./deploy/keycloak/teampulse-realm.json:/opt/keycloak/data/import/teampulse-realm.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /auth/health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  backend:
+    build: ./backend
+    environment:
+      TP_DB_URL: jdbc:postgresql://db:5432/teampulse
+      TP_DB_OWNER_USER: tp_owner
+      TP_DB_OWNER_PASSWORD: ${TP_DB_OWNER_PASSWORD:?}
+      TP_DB_APP_USER: tp_app
+      TP_DB_APP_PASSWORD: ${TP_DB_APP_PASSWORD:?}
+      TP_OIDC_ISSUER: ${TP_PUBLIC_URL:-http://localhost:8480}/auth/realms/teampulse
+      TP_OIDC_JWKS_URI: http://keycloak:8080/auth/realms/teampulse/protocol/openid-connect/certs
+      TP_OIDC_AUDIENCE: teampulse-api
+      TP_BOOTSTRAP_ADMIN: admin
+      TP_DEV_SEED_FILE: /testdaten/synthetische-organisation.json
+      TP_VERSION: 0.1.0-inkrement1
+    volumes:
+      - ./testdaten:/testdaten:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    environment:
+      TP_BACKEND_HOST: backend
+      TP_KEYCLOAK_HOST: keycloak
+      TP_OIDC_AUTHORITY: ${TP_PUBLIC_URL:-http://localhost:8480}/auth/realms/teampulse
+      TP_OIDC_CLIENT_ID: teampulse-admin
+      TP_LISTEN_PORT: ${TP_HTTP_PORT:-8480}
+    ports:
+      - "127.0.0.1:${TP_HTTP_PORT:-8480}:${TP_HTTP_PORT:-8480}"
+    depends_on:
+      backend:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  db-data:

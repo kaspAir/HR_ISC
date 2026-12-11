@@ -1,0 +1,221 @@
+{
+  "realm": "teampulse",
+  "enabled": true,
+  "displayName": "TeamPulse (Entwicklung)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "passwordPolicy": "length(12)",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "de",
+    "fr",
+    "it",
+    "en"
+  ],
+  "defaultLocale": "de",
+  "clients": [
+    {
+      "clientId": "teampulse-admin",
+      "name": "TeamPulse Administration",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "${TP_PUBLIC_URL}/*"
+      ],
+      "webOrigins": [
+        "${TP_PUBLIC_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${TP_PUBLIC_URL}/*"
+      },
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "audience-teampulse-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "teampulse-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "firstName": "Organisationsadministration",
+      "lastName": "Bootstrap",
+      "email": "admin@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "technik",
+      "enabled": true,
+      "firstName": "Technische Administration",
+      "lastName": "Synthetisch",
+      "email": "technik@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "datenschutz",
+      "enabled": true,
+      "firstName": "Datenschutzverantwortung",
+      "lastName": "Synthetisch",
+      "email": "datenschutz@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "revision",
+      "enabled": true,
+      "firstName": "Revision",
+      "lastName": "Synthetisch",
+      "email": "revision@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "orgadmin.entwicklung",
+      "enabled": true,
+      "firstName": "Organisationsadministration Entwicklung",
+      "lastName": "Synthetisch",
+      "email": "orgadmin.entwicklung@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "fuehrung.zahlungsverkehr",
+      "enabled": true,
+      "firstName": "Führung VS Zahlungsverkehr",
+      "lastName": "Synthetisch",
+      "email": "fuehrung.zahlungsverkehr@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "fuehrung.entwicklung",
+      "enabled": true,
+      "firstName": "Führung Bereich Entwicklung",
+      "lastName": "Synthetisch",
+      "email": "fuehrung.entwicklung@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "teamleitung.atlas",
+      "enabled": true,
+      "firstName": "Teamleitung Atlas",
+      "lastName": "Synthetisch",
+      "email": "teamleitung.atlas@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "tokenverteilung.betrieb",
+      "enabled": true,
+      "firstName": "Token-Verteilung Betrieb",
+      "lastName": "Synthetisch",
+      "email": "tokenverteilung.betrieb@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "kampagnen",
+      "enabled": true,
+      "firstName": "Kampagnenverantwortung",
+      "lastName": "Synthetisch",
+      "email": "kampagnen@teampulse.invalid",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TP_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

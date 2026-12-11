@@ -1,0 +1,4 @@
+{
+  "authority": "http://localhost:8480/auth/realms/teampulse",
+  "clientId": "teampulse-admin"
+}

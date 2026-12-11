@@ -1,0 +1,15 @@
+# Lokale Umgebungsvariablen mit Zugangsdaten - niemals einchecken
+.env
+*.env.local
+# Build
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+# IDE
+.idea/
+.vscode/
+*.iml
+# Testausgaben
+tools/e2e/node_modules/
+tools/e2e/test-results/

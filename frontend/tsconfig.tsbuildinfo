@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/auth.ts","./src/main.tsx","./src/model.test.ts","./src/model.ts","./src/ui.tsx","./src/pages/AuditPage.tsx","./src/pages/RolesPage.tsx","./src/pages/StructurePage.tsx","./src/pages/TypesPage.tsx","./src/pages/UsersPage.tsx"],"version":"6.0.3"}
